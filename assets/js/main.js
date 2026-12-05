@@ -13,7 +13,8 @@
     if (forced && vars[forced]) return forced;
     var hay = [p.get('utm_term'), p.get('utm_campaign'), p.get('utm_content'), p.get('keyword')].filter(Boolean).join(' ');
     if (!hay) return 'default';
-    var order = ['awaria', 'daikin', 'budowa', 'modernizacja'];
+    // Fraza o nowym domu ma pierwszeństwo przed samą marką ("daikin do nowego domu" -> budowa).
+    var order = C.variantOrder || ['awaria', 'budowa', 'modernizacja', 'daikin'];
     for (var i = 0; i < order.length; i++) {
       var v = vars[order[i]];
       if (v && v.match && v.match.test(hay)) return order[i];
@@ -31,6 +32,21 @@
       if (variant[f]) el.textContent = fill(variant[f]);
     });
   }
+  var vcfg = variant || {};
+  document.documentElement.classList.toggle('v-urgent', !!vcfg.urgentPhone);
+
+  // Kolejność kart sytuacji wg wariantu – w kolejności dokumentu (telefon, desktop i klawiatura tak samo).
+  var paths = document.querySelector('[data-paths]');
+  if (paths) {
+    var order2 = vcfg.order || ((C.variants || {}).default || {}).order || [];
+    order2.forEach(function (id) {
+      var card = paths.querySelector('[data-path="' + id + '"]');
+      if (card) paths.appendChild(card);
+    });
+    var first = paths.querySelector('[data-path]');
+    if (first) first.classList.add('path--lead');
+  }
+
   document.querySelectorAll('[data-daikin-status]').forEach(function (el) { el.textContent = status; });
   document.querySelectorAll('[data-daikin-locator]').forEach(function (el) {
     if (C.daikinLocatorUrl) el.href = C.daikinLocatorUrl; else el.remove();

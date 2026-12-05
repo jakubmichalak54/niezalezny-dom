@@ -46,8 +46,8 @@ window.ND_CONFIG = {
   // Kto oddzwania do leadów – brief: obsługa leadów to jedna osoba.
   advisorName: 'Witek', // TODO: potwierdzić
   // Realne oczekiwanie co do czasu kontaktu (jedyna negatywna opinia dotyczyła czekania na ofertę).
-  // TODO: wpisać realny czas, np. "Oddzwonimy w ciągu 1 dnia roboczego."
-  contactPromise: 'Oddzwonimy w godzinach pracy biura, żeby umówić dobór.',
+  // TODO: wpisać realny czas, np. "Dzwonimy w ciągu 1 dnia roboczego."
+  contactPromise: 'Dzwonimy w godzinach pracy biura.',
 
   // Filtr zasięgu po początku kodu pocztowego (2 lub 3 cyfry, dopasowanie od lewej).
   // in     – w zasięgu montażu i serwisu (Wielkopolska + najbliższe okolice, do ok. 120 km w linii prostej)
@@ -76,42 +76,59 @@ window.ND_CONFIG = {
     ]
   },
 
-  // Warianty nagłówka (message match). Wybór: ?v=awaria|modernizacja|budowa|daikin
-  // albo automatycznie po słowach w utm_term / utm_campaign / utm_content.
+  // Warianty wejścia (message match). Główny odbiorca: osoba, która buduje dom.
+  // Wybór: jawnie ?v=budowa|modernizacja|awaria|daikin (albo #v-budowa) – ZALECANE w końcowych URL-ach reklam.
+  // Automatycznie (gdy brak ?v=): po słowach w utm_term / utm_campaign / utm_content / keyword,
+  // w kolejności z variantOrder – fraza o nowym domu wygrywa z samą nazwą marki.
+  // order – kolejność odpowiedzi w 1. pytaniu quizu i kart pod hero (pierwsza karta jest wyróżniona)
+  // quizHint – zapowiedź kontaktu pod 1. pytaniem
+  // urgentPhone – pokazuje w hero linię "Piec padł? Zadzwoń" (tylko wariant awaryjny)
+  variantOrder: ['awaria', 'budowa', 'modernizacja', 'daikin'],
   variants: {
     default: {
-      eyebrow: 'Pompy ciepła Daikin · Poznań i do 150 km',
-      h1: 'Pompa ciepła policzona dla Twojego domu.',
-      h1Accent: 'I ktoś, kto zostanie z Tobą po montażu.',
-      lead: 'Moc dobieramy z obliczeń strat ciepła, a nie z metrażu. Montujemy własną ekipą, a po montażu serwisujemy jako {status}, z magazynem części w Poznaniu.'
+      eyebrow: 'Daikin Altherma · Poznań i okolice do ok. 150 km',
+      h1: 'Budujesz dom?',
+      h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
+      lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i późniejszy serwis prowadzi nasz zespół.',
+      order: ['budowa', 'modernizacja', 'awaria'],
+      quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby omówić etap budowy i ustalić, czego potrzebujemy do wyceny.'
     },
-    awaria: {
-      match: /awari|zepsu|pad[lł]|nie dzia|pilna|pilnie/i,
-      eyebrow: 'Awaria pieca · Poznań i Wielkopolska',
-      h1: 'Piec padł? Wymiana na pompę ciepła od 9 dni.',
-      h1Accent: 'Dzwonisz i odbiera człowiek, nie call center.',
-      lead: 'Przy awarii skracamy wszystko do minimum: krótki quiz albo od razu telefon. Własne ekipy, części Daikin na miejscu w Poznaniu.'
+    budowa: {
+      match: /budow|buduj|nowy dom|nowego domu|nowym domu|dom w budowie|projekt/i,
+      eyebrow: 'Daikin Altherma · Poznań i okolice do ok. 150 km',
+      h1: 'Budujesz dom?',
+      h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
+      lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i późniejszy serwis prowadzi nasz zespół.',
+      order: ['budowa', 'modernizacja', 'awaria'],
+      quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby omówić etap budowy i ustalić, czego potrzebujemy do wyceny.'
     },
     modernizacja: {
       match: /piec|wymian|modern|kocio[lł]|wegl|węgl|gaz/i,
       eyebrow: 'Wymiana pieca na pompę ciepła · Wielkopolska',
       h1: 'Wymiana pieca na pompę ciepła.',
       h1Accent: 'Także w starszym domu z grzejnikami.',
-      lead: 'Najpierw liczymy straty ciepła i sprawdzamy Twoje grzejniki. Powiemy wprost, czy pompa się u Ciebie opłaci, i poprowadzimy dotację od A do Z.'
+      lead: 'Najpierw liczymy zapotrzebowanie domu na ciepło i sprawdzamy Twoje grzejniki. Powiemy wprost, czy pompa się u Ciebie opłaci, i poprowadzimy dotację od A do Z.',
+      order: ['modernizacja', 'awaria', 'budowa'],
+      quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny.'
     },
-    budowa: {
-      match: /budow|nowy dom|nowego domu|projekt/i,
-      eyebrow: 'Pompa ciepła do nowego domu · Poznań',
-      h1: 'Pompa ciepła do nowego domu, dobrana z projektu, nie z katalogu.',
-      h1Accent: 'Raz, a dobrze.',
-      lead: 'Liczymy straty ciepła na podstawie projektu, koordynujemy montaż z etapami budowy i zostajemy z Tobą na lata jako {status}.'
+    awaria: {
+      match: /awari|zepsu|pad[lł]|nie dzia|pilna|pilnie/i,
+      eyebrow: 'Pilna wymiana pieca · Poznań i Wielkopolska',
+      h1: 'Piec padł? Wymiana na pompę ciepła od 9 dni.',
+      h1Accent: 'Dzwonisz i odbiera człowiek, nie call center.',
+      lead: 'Przy awarii skracamy wszystko do minimum: krótki quiz albo od razu telefon. Własne ekipy, części Daikin na miejscu w Poznaniu.',
+      order: ['awaria', 'modernizacja', 'budowa'],
+      quizHint: 'Kilka pytań i oddzwonimy. Jeśli w domu jest już zimno, zadzwoń od razu.',
+      urgentPhone: true
     },
     daikin: {
       match: /daikin|altherma/i,
-      eyebrow: 'Daikin Altherma · Poznań i Wielkopolska',
+      eyebrow: 'Daikin Altherma · Poznań i okolice do ok. 150 km',
       h1: 'Pompy ciepła Daikin Altherma z montażem i serwisem.',
       h1Accent: '{status} z magazynem części w Poznaniu.',
-      lead: 'Montujemy wyłącznie Daikin. Dobieramy model z obliczeń strat ciepła, montujemy własną ekipą i serwisujemy po montażu, bez szukania, kto za co odpowiada.'
+      lead: 'Montujemy wyłącznie Daikin. Dobieramy model z obliczeń zapotrzebowania na ciepło, montujemy własną ekipą i serwisujemy po montażu, bez szukania, kto za co odpowiada.',
+      order: ['budowa', 'modernizacja', 'awaria'],
+      quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, czego potrzebujemy do wyceny.'
     }
   }
 };

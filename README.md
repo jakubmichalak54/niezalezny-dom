@@ -1,12 +1,16 @@
 # Niezależny Dom – landing page pompy ciepła z quizem
 
 Landing page dla ruchu z **Google Ads** i **Meta Ads** (pompy ciepła Daikin, Poznań i do 150 km).
-Zamiast klasycznego formularza jest **quiz kwalifikujący**: sortuje leady według segmentu, pilności, typu domu i zasięgu.
+Zamiast klasycznego formularza jest **quiz kwalifikujący**: sortuje leady według segmentu, etapu, typu domu i zasięgu.
+
+**Główny odbiorca: osoba, która buduje dom** (decyzja po raporcie „Pompy ciepła do nowych domów”). Domyślne wejście mówi do inwestora z projektem lub budową w toku. Wymiana pieca i awaria zostają jako pełnoprawne ścieżki pod tym samym adresem: reklamy o wymianie i awarii otwierają stronę we własnym wariancie (`?v=modernizacja`, `?v=awaria`).
+
+> Uwaga: brief firmy dawał budowie priorytet średni/niski. Ta wersja świadomie go odwraca. Jeśli firma chce wrócić do modernizacji jako głównego segmentu, wystarczy zmienić `variants.default` w `config.js` (nagłówek i `order`).
 
 Strona jest w pełni statyczna (HTML + CSS + JS, bez kroku budowania). Można ją wrzucić na dowolny hosting (Vercel, Netlify, serwer z WordPressem jako podkatalog, GitHub Pages).
 
 ```
-index.html              – treść strony (sekcje 1–11)
+index.html              – treść strony (sekcje 1–10)
 assets/css/styles.css   – style (paleta i fonty wg identyfikacji niezaleznydom.pl)
 assets/js/config.js     – KONFIGURACJA: telefon, endpoint leadów, warianty nagłówka, zasięg
 assets/js/quiz.js       – quiz: pytania, filtr zasięgu, ocena leada, wysyłka, zdarzenia
@@ -22,41 +26,43 @@ python3 -m http.server 8000
 
 ## Struktura strony
 
-Zgodna z briefem (sekcja 12) i researchem. Wszystko wzmacnia jedną z dwóch przewag: **jakość obsługi widoczną w opiniach** albo **Igora jako gwaranta** trudnych przypadków.
+Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontaktu. Sąsiednie sekcje mają różne tło.
 
 | # | Sekcja | Po co |
 |---|---|---|
-| 1 | Hero + pierwsze pytanie quizu | Obietnica spokoju, dowód (4,9★/142, 1000+, 12 lat, od 2019), wejście w quiz bez przewijania (także na telefonie) |
-| 2 | Awaria / wymiana / budowa | Szybki wybór ścieżki; awaria = telefon na pierwszym planie |
-| 3 | Jak dobieramy | OZC, warianty, odradzamy przewymiarowanie; 3–6 tys. zł; opinia „nie kupił, a polecił” |
-| 4 | Lęki → odpowiedzi → dowody | Rdzeń treści z briefu (sekcja 6) |
-| 5 | Opinie | Historia z Wigilii, ludzie z imienia |
-| 6 | Po montażu | Serwis Daikin, magazyn części, 24 h z zastrzeżeniem obszaru |
-| 7 | Igor Kotwicki | Key visual: portret, limonkowy okrąg, ciemna karta z cytatem |
-| 8 | Dotacje i finansowanie | Kwoty zawsze jako „do X przy spełnieniu warunków”, programy rozdzielone |
-| 9 | Proces | 6 kroków, bez obiecywania terminów spoza listy liczb |
-| 10 | FAQ | Mróz, grzejniki, hałas, przyłącze, dotacje, gaz (ETS2 jako prognoza), R32, „inne marki – nie” |
-| 11 | Końcowe CTA + mapa zasięgu | Domknięcie i filtr lokalności |
+| 1 | Hero + pierwsze pytanie quizu | „Budujesz dom? Dobierzemy pompę ciepła do Twojego projektu.” Wejście w quiz bez przewijania (także 360×640) |
+| 2 | Trzy ścieżki + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
+| 3 | Igor | „Za doborem stoi inżynier, nie katalog.” Rola: właściciel, projektowanie i wykonawstwo instalacji |
+| 4 | Jak dobieramy | OZC: w nowym domu z projektu, w istniejącym z oględzin |
+| 5 | Obawy → odpowiedzi | Najpierw obawy inwestora (termin, koordynacja z ekipami, podłogówka), potem modernizacja |
+| 6 | Opinie | Najpierw opinia o doborze. Miejsce na realizację nowego domu (szablon w komentarzu HTML) |
+| 7 | Po montażu | Serwis Daikin, magazyn części, 24 h z zastrzeżeniem obszaru, historia z Wigilii |
+| 8 | Dotacje | Moje Ciepło pierwsze (wniosek po uruchomieniu pompy), potem Czyste Powietrze i PME2 |
+| 9 | FAQ | Najpierw: kiedy się odezwać z projektem, co przygotować do wyceny, co uzgodnić przed wylewkami. Pytanie o awarię na końcu |
+| 10 | Finał + mapa zasięgu | „Na jakim etapie jest Twój dom?” i przycisk „Zacznij dobór do nowego domu” |
 
 Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby nie konkurowała w SEO z `/pompy-ciepla/`.
 
 ## Quiz
 
-| Krok | Awaria (wymiana zepsutego pieca) | Wymiana pieca | Budowa |
+| Krok | Budowa | Wymiana pieca | Awaria (wymiana zepsutego pieca) |
 |---|---|---|---|
 | Sytuacja | ✓ | ✓ | ✓ |
-| Kod pocztowy (filtr zasięgu) | ✓ | ✓ | ✓ |
-| Czym ogrzewasz dziś | ✓ | ✓ | – |
-| Etap budowy | – | – | ✓ |
-| Metraż | ✓ | ✓ | ✓ |
+| Kod pocztowy (filtr zasięgu) | ✓ „miejsca budowy” | ✓ | ✓ |
+| Czym ogrzewasz dziś | – | ✓ | ✓ |
+| Etap budowy (projekt / SSO / SSZ / wykończenie) | ✓ | – | – |
+| Metraż | ✓ „według projektu” | ✓ | ✓ |
 | Ocieplenie | – | ✓ | – |
-| Grzejniki / podłogówka | – | ✓ | ✓ |
-| Termin | – | ✓ | ✓ |
-| Co jeszcze ważne (PV, raty, cisza) | – | tylko gdy `quiz.askExtras: true` | tylko gdy `quiz.askExtras: true` |
-| Kontakt | ✓ (najpierw przycisk „Zadzwoń teraz”) | ✓ | ✓ |
-| **Razem** | **5** | **8** | **7** |
+| Grzejniki / podłogówka | ✓ | ✓ | – |
+| Kiedy wybierasz wykonawcę ogrzewania | ✓ | – | – |
+| Termin | – | ✓ | – |
+| Co jeszcze ważne (PV, raty, cisza) | tylko gdy `quiz.askExtras: true` | tylko gdy `quiz.askExtras: true` | – |
+| Kontakt | ✓ | ✓ | ✓ (najpierw przycisk „Zadzwoń teraz”) |
+| **Razem** | **7** | **8** | **5** |
 
-Pierwsze pytanie: **„W jakiej sytuacji szukasz pompy ciepła?”** z zapowiedzią, co się stanie po wypełnieniu („doradca oddzwoni, żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny”), i krótkim dowodem zaufania (`trustLine` w configu, link do wizytówki z `googleReviewsUrl`). Licznik pokazuje łączną liczbę kroków dopiero po wyborze sytuacji.
+Pierwsze pytanie: **„W jakiej sytuacji szukasz pompy ciepła?”**. Kolejność odpowiedzi i zapowiedź kontaktu pod pytaniem zależą od wariantu (`order`, `quizHint`). Pod pytaniem jest krótki dowód zaufania (`trustLine`, link z `googleReviewsUrl`). Licznik pokazuje łączną liczbę kroków dopiero po wyborze sytuacji.
+
+Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy, instalacja, Moje Ciepło) i „Co dalej” zależne od etapu (projekt → rozmowa o projekcie i materiałach do wyceny; wykończenie → co już wykonano i co uzgodnić przed montażem).
 
 Świadome decyzje:
 - **Bez cen i bez mocy „z metrażu”.** Brief: cen na stronie nie ma, a podawanie kW z metrażu przeczyłoby przekazowi „dobór z obliczeń”. Wynik quizu to wnioski i następne kroki.
@@ -87,7 +93,19 @@ Każde zgłoszenie ma trzy niezależne pola:
 | `qualification_status` | `wstepnie_kwalifikowany` / `do_potwierdzenia_dojazdu` | Czy adres jest w zasięgu. Ostateczne „kwalifikowany” nadaje doradca po rozmowie |
 | `lead_score`, `lead_grade` | liczba, A/B/C | Dopasowanie do oferty (do kalibracji po ok. 100 rozmowach) |
 
-Punktacja: awaria +50 (pilna wymiana = termin i intencja wymiany na pompę); termin do 6 mies. +30, w ciągu roku +10, „zbieram informacje” −10; wymiana węgla, gazu, pelletu lub oleju +20; budowa +20 (projekt/SSO) lub +10; ocieplony +10, nieocieplony −10; PV/magazyn +10; dotacja +5. **A ≥ 50, B 25–49, C < 25.** Awaria nie daje już automatycznie oceny A, a adres spoza zasięgu nigdy nie trafia do formularza.
+Punktacja (wersja 2, w payloadzie `score_version: 2`):
+
+| Sygnał | Punkty |
+|---|---|
+| Awaria | +30 |
+| Wymiana: termin do 6 mies. / w ciągu roku / „zbieram informacje” | +30 / +10 / −10 |
+| Wymiana lub awaria: węgiel, gaz, pellet, olej | +20 |
+| Wymiana: ocieplony / nieocieplony | +10 / −10 |
+| Budowa: podany etap | +20 |
+| Budowa: wykonawca w najbliższym miesiącu / za 2–3 mies. / „nie wiem” | +40 / +20 / −10 |
+| PV/magazyn; dotacja (gdy `askExtras`) | +10; +5 |
+
+**A ≥ 50, B 25–49, C < 25.** Przykład: projekt + wybór wykonawcy w ciągu miesiąca = 60 pkt, A. Adres spoza zasięgu nigdy nie trafia do formularza. Progi do kalibracji po ok. 100 rozmowach; przy zmianie wag podbij `SCORE_VERSION` w `quiz.js`, żeby nie mieszać ocen w raportach.
 
 ### Wysyłka leadów
 
@@ -132,18 +150,21 @@ Wklej kontener GTM w `<head>` (miejsce jest oznaczone komentarzem). Zdarzenia w 
 - **Meta:** `fbq('track','Lead', …, {eventID})` tylko dla leadów w zasięgu. Ten sam `event_id` wysyłaj z serwera przez Conversions API (deduplikacja).
 - **Telefony:** `phone_click` to tylko kliknięcie. Wynik rozmowy (odebrana, kwalifikowana) rejestruj w CRM, np. przez numer śledzący lub notatkę doradcy. Przy awarii telefon jest pełnoprawnym kanałem pozyskania.
 
-## Warianty nagłówka (message match)
+## Warianty wejścia (message match)
 
-Jeden szablon, nagłówek dopasowany do reklamy lub słowa kluczowego:
+Jeden adres, wariant dopasowany do reklamy. Wariant ustala nagłówek, kolejność odpowiedzi w 1. pytaniu i kart pod hero (`order`), zapowiedź kontaktu (`quizHint`) i to, czy w hero jest linia „Piec padł? Zadzwoń” (`urgentPhone`).
 
-| URL | Wariant |
-|---|---|
-| `?v=awaria` lub `utm_term` z „awaria/zepsuty/padł” | „Piec padł? Wymiana na pompę ciepła od 9 dni.” |
-| `?v=modernizacja` lub „piec/wymiana/kocioł/gaz” | „Wymiana pieca na pompę ciepła. Także w starszym domu z grzejnikami.” |
-| `?v=budowa` lub „budowa/nowy dom” | „Pompa ciepła do nowego domu, dobrana z projektu…” |
-| `?v=daikin` lub „daikin/altherma” | „Pompy ciepła Daikin Altherma z montażem i serwisem.” |
+| Wariant | Nagłówek | `order` | Telefon w hero |
+|---|---|---|---|
+| `default` (brak parametru) | „Budujesz dom? Dobierzemy pompę ciepła do Twojego projektu.” | budowa, wymiana, awaria | – |
+| `budowa` | jak `default` | budowa, wymiana, awaria | – |
+| `modernizacja` | „Wymiana pieca na pompę ciepła. Także w starszym domu z grzejnikami.” | wymiana, awaria, budowa | – |
+| `awaria` | „Piec padł? Wymiana na pompę ciepła od 9 dni.” | awaria, wymiana, budowa | ✓ |
+| `daikin` | „Pompy ciepła Daikin Altherma z montażem i serwisem.” | budowa, wymiana, awaria | – |
 
-Teksty są w `config.js` → `variants`. Research zaleca osobne adresy dla Google-Daikin, Google-montaż i Meta (czysty pomiar, osobny wynik „landing page experience”). Ten sam plik można wystawić pod kilkoma ścieżkami albo używać parametru `?v=` w końcowym URL reklamy.
+**W reklamach ustawiaj wariant jawnie** w końcowym URL: `?v=budowa`, `?v=modernizacja`, `?v=awaria`, `?v=daikin` (albo `#v-budowa`). Automatyczne dopasowanie po `utm_term` / `utm_campaign` / `utm_content` / `keyword` to tylko zabezpieczenie. Sprawdza warianty w kolejności `variantOrder` (awaria, budowa, modernizacja, daikin), więc „daikin do nowego domu” trafia do budowy, a nie do marki.
+
+Teksty są w `config.js` → `variants`.
 
 ## Czerwone linie z briefu (sprawdzone w treści)
 
@@ -161,28 +182,34 @@ Teksty są w `config.js` → `variants`. Research zaleca osobne adresy dla Googl
 3. **NIP / KRS** → `config.js` (wymagane przez Google: jasna informacja, kto prowadzi stronę).
 4. **Obszar serwisu 24 h** – dokładne brzmienie (przypis w sekcji 6). Strona obiecuje, że czas reakcji dla adresu potwierdzamy przy wycenie, więc doradca musi to robić.
 5. **Czas oddzwonienia** → `contactPromise` w `config.js` (jedyna negatywna opinia dotyczyła czekania na ofertę). Do tego imię osoby obsługującej leady (`advisorName`).
-6. **Cytat w karcie Igora.** To puenta marki z briefu, przypisana Igorowi. Potrzebna jego akceptacja.
+6. **Igor: rola i cytat.** Na stronie: „Właściciel · projektowanie i wykonawstwo instalacji” (`data-igor-role` w `index.html`) i puenta marki z briefu jako jego cytat. Potrzebna jego akceptacja.
 7. **Opinie** – dodać imiona autorów (za zgodą) i link do wizytówki (`googleReviewsUrl`).
 8. **Zdjęcia** (główny blocker kreatywny):
-   - `assets/img/hero-house.svg` → zdjęcie realnej realizacji (dom + jednostka Daikin), podmiana w `styles.css` (`.hero__bg`).
-   - `assets/img/igor-placeholder.svg` → portret Igora (`index.html`, sekcja 7).
-   - Opcjonalnie zdjęcie zespołu w sekcji 7.
+   - `assets/img/hero-house.svg` → zdjęcie z **własnej realizacji nowego domu** (dom + jednostka Daikin), podmiana w `styles.css` (`.hero__bg`).
+   - `assets/img/igor-placeholder.svg` → portret Igora (`index.html`, sekcja Igora).
+   - **Realizacja nowego domu** w sekcji opinii: szablon jest w komentarzu HTML (`TODO: realizacja nowego domu`). Zdjęcie, miejscowość, etap, na którym się zgłosili, co dobrano. Tylko prawdziwa realizacja za zgodą inwestora.
 9. **Logo** – w pasku górnym jest tymczasowy znak tekstowy. Podmienić na oficjalne SVG.
-10. **Stan naborów dotacji** (Czyste Powietrze, Moje Ciepło, PME2) w dniu publikacji.
+10. **Dotacje.** Stan naborów (Moje Ciepło, Czyste Powietrze, PME2) w dniu publikacji. Dla Mojego Ciepła potwierdzić zapis „wniosek składa się po uruchomieniu pompy” (sekcja dotacji i podziękowanie w quizie).
 11. **Polityka prywatności** – adres (`privacyUrl`) i opis przekazywania zahashowanych danych do Google/Meta. Warto dać do przeglądu prawnikowi.
 12. **Filtr zasięgu** – listy prefiksów kodów to przybliżenie. Do uzgodnienia z ekipą (pełne kody lub miejscowości).
 13. **Linia zaufania przy quizie** (`trustLine`) – sprawdzić liczby opinii w dniu publikacji.
+14. **Współpraca z innymi ekipami na budowie** (FAQ, obawy, „Jak pracujemy przy nowym domu”) – opisane tylko w zakresie, który firma realnie wykonuje (uzgodnienia przed instalacjami i wylewkami, montaż, uruchomienie). Sprawdzić z Igorem, czy nic nie obiecuje za dużo.
 
 ## Testy A/B na start
 
-1. **Google:** dopasowanie nagłówka do intencji reklamy (warianty `?v=`).
+1. **Google:** jawny wariant `?v=budowa` dla fraz o nowym domu vs wejście domyślne.
 2. **Meta:** dowód obsługi przy pierwszym pytaniu (`trustLine`) vs bez niego.
-3. Długa ścieżka (`quiz.askExtras: true`) vs krótka. Mierzyć CPQL i to, czy doradca ma dość informacji przed telefonem.
-4. Pierwsze pytanie: „sytuacja” vs „kod pocztowy”.
-5. Weryfikacja SMS włączona vs wyłączona.
+3. Budowa: pytanie o termin wyboru wykonawcy vs bez niego (wpływ na odpad i trafność oceny A).
+4. Długa ścieżka (`quiz.askExtras: true`) vs krótka.
+5. Pierwsze pytanie: „sytuacja” vs „kod pocztowy”.
 
 ## Jak ocenić skuteczność
 
 **Główna miara: koszt kwalifikowanego leada (CPQL)** dla każdego kanału = wydatki reklamowe ÷ liczba **unikalnych** kontaktów, z którymi doradca potwierdził możliwość dojazdu oraz potrzebę doboru i wyceny. Liczą się kontakty z formularza **i z telefonu**. Osobę, która skorzystała z obu, liczymy raz.
 
 Pomocnicze wskaźniki, które pokazują, *gdzie* zmiana zadziałała: start rate (sesje z odpowiedzią na pytanie 1), odpad na każdym kroku (`quiz_step`), odsetek wysłanych formularzy, udział strefy granicznej i spoza zasięgu, kliknięcia w telefon, czas do pierwszego kontaktu (pilne < 15 min). O tym, czy strona realizuje cel biznesowy, decydują wyniki rozmów i CPQL.
+
+**Dla nowych domów osobno:**
+- CPQL dla budowy, liczony oddzielnie dla Google i Mety (różne intencje, różne koszty).
+- Udział budowy w kampaniach mieszanych (np. marka Daikin, Meta szeroka), żeby wiedzieć, czy domyślny wariant przyciąga właściwych ludzi.
+- Odsetek rozmów z budową, po których inwestor przekazał materiały (projekt, rzuty) albo zaczęła się wycena. Lead z budowy zamyka się później niż awaria, więc sama liczba formularzy nie wystarcza.

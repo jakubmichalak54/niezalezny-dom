@@ -37,6 +37,12 @@
     return '<svg class="' + (cls || 'qico') + '" viewBox="0 0 24 24" aria-hidden="true">' + (I[name] || '') + '</svg>';
   }
 
+  /* ---------- Wariant wejścia (ustawiony przez main.js) ---------- */
+  function variant() {
+    var vs = C.variants || {};
+    return vs[document.documentElement.getAttribute('data-variant') || 'default'] || vs.default || {};
+  }
+
   /* ---------- Definicja pytań ---------- */
   var notBuild = function (a) { return a.situation !== 'budowa'; };
   var notUrgent = function (a) { return a.situation !== 'awaria'; };
@@ -45,17 +51,22 @@
     {
       id: 'situation', type: 'single',
       title: 'W jakiej sytuacji szukasz pompy ciepła?',
-      hint: 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny.',
+      hint: function () { return variant().quizHint || 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, czego potrzebujemy do wyceny.'; },
+      // Kolejność odpowiedzi zależy od wariantu wejścia (config.variants[*].order); domyślnie budowa pierwsza.
       options: [
-        { value: 'awaria', label: 'Chcę wymienić zepsuty piec na pompę ciepła', sub: 'Potrzebuję ciepła szybko', icon: 'alert' },
+        { value: 'budowa', label: 'Buduję dom i wybieram ogrzewanie', sub: 'Mam projekt lub jestem w trakcie budowy', icon: 'build' },
         { value: 'modernizacja', label: 'Chcę wymienić stary piec', sub: 'Dom już stoi, piec jeszcze działa', icon: 'swap' },
-        { value: 'budowa', label: 'Buduję dom', sub: 'Wybieram ogrzewanie', icon: 'build' }
+        { value: 'awaria', label: 'Chcę wymienić zepsuty piec na pompę ciepła', sub: 'Potrzebuję ciepła szybko', icon: 'alert' }
       ]
     },
     {
       id: 'postcode', type: 'postcode',
-      title: 'Gdzie jest dom?',
-      hint: 'Montujemy i serwisujemy do ok. 150 km od Poznania. Wystarczy kod pocztowy.'
+      title: function (a) { return a.situation === 'budowa' ? 'Jaki jest kod pocztowy miejsca budowy?' : 'Gdzie jest dom?'; },
+      hint: function (a) {
+        return a.situation === 'budowa'
+          ? 'Kod działki, nie obecnego mieszkania. Montujemy i serwisujemy do ok. 150 km od Poznania.'
+          : 'Montujemy i serwisujemy do ok. 150 km od Poznania. Wystarczy kod pocztowy.';
+      }
     },
     {
       id: 'heating', type: 'single', when: notBuild,
@@ -83,8 +94,12 @@
     },
     {
       id: 'area', type: 'single',
-      title: 'Ile metrów kwadratowych ogrzewasz?',
-      hint: 'Metraż to tylko punkt wyjścia. Moc i tak policzymy z obliczeń strat ciepła (OZC).',
+      title: function (a) { return a.situation === 'budowa' ? 'Jaka powierzchnia domu będzie ogrzewana według projektu?' : 'Ile metrów kwadratowych ogrzewasz?'; },
+      hint: function (a) {
+        return a.situation === 'budowa'
+          ? 'Przedziały pomagają przygotować rozmowę. Moc wynika później z obliczeń zapotrzebowania na ciepło.'
+          : 'Metraż to tylko punkt wyjścia. Moc i tak policzymy z obliczeń zapotrzebowania na ciepło (OZC).';
+      },
       options: [
         { value: 'do100', label: 'do 100 m²' },
         { value: '100-150', label: '100–150 m²' },
@@ -121,8 +136,21 @@
       ]
     },
     {
-      id: 'timing', type: 'single', when: notUrgent,
-      title: function (a) { return a.situation === 'budowa' ? 'Kiedy ogrzewanie ma ruszyć?' : 'Kiedy chcesz mieć nowe ogrzewanie?'; },
+      // Budowa: liczy się, kiedy inwestor wybiera wykonawcę, a nie kiedy ruszy ogrzewanie.
+      // Osobny identyfikator kroku, żeby w raportach nie mieszać znaczeń odpowiedzi.
+      id: 'contractorChoice', type: 'single', when: function (a) { return a.situation === 'budowa'; },
+      title: 'Kiedy chcesz wybrać wykonawcę ogrzewania?',
+      hint: 'Termin uruchomienia ogrzewania doradca doprecyzuje w rozmowie.',
+      options: [
+        { value: 'm1', label: 'W najbliższym miesiącu' },
+        { value: 'm2-3', label: 'Za 2–3 miesiące' },
+        { value: 'pozniej', label: 'Później' },
+        { value: 'nie-wiem', label: 'Jeszcze nie wiem' }
+      ]
+    },
+    {
+      id: 'timing', type: 'single', when: function (a) { return notUrgent(a) && notBuild(a); },
+      title: 'Kiedy chcesz mieć nowe ogrzewanie?',
       hint: 'Dzięki temu zaplanujemy wizję lokalną i montaż w realnym terminie.',
       options: [
         { value: 'asap', label: 'Jak najszybciej' },
@@ -214,16 +242,28 @@
    *  - lead_score / lead_grade: dopasowanie do oferty (do kalibracji po ~100 rozmowach)
    * Ostateczne "kwalifikowany" nadaje doradca po rozmowie (CRM -> import do Google/Meta).
    */
+  // SCORE_VERSION w payloadzie pozwala interpretować starsze zgłoszenia (v1: budowa pytała o termin uruchomienia).
+  var SCORE_VERSION = 2;
   function score(a) {
     var s = 0;
-    if (a.situation === 'awaria') s += 50; // pilna wymiana pieca na pompę = termin + intencja wymiany
-    else if (a.timing === 'asap' || a.timing === '3-6') s += 30;
-    else if (a.timing === '6-12') s += 10;
-    else if (a.timing === 'info') s -= 10;
-    if (a.situation === 'modernizacja' && ['wegiel', 'gaz', 'pellet', 'olej'].indexOf(a.heating) > -1) s += 20;
-    if (a.situation === 'budowa') s += (a.buildStage === 'projekt' || a.buildStage === 'sso') ? 20 : 10;
+    // Termin decyzji – ta sama waga dla wszystkich sytuacji; awaria = "teraz", ale nie więcej niż pilna wymiana planowa.
+    if (a.situation === 'awaria') s += 30;
+    if (a.situation === 'modernizacja') {
+      if (a.timing === 'asap' || a.timing === '3-6') s += 30;
+      else if (a.timing === '6-12') s += 10;
+      else if (a.timing === 'info') s -= 10;
+    }
+    if (a.situation !== 'budowa' && ['wegiel', 'gaz', 'pellet', 'olej'].indexOf(a.heating) > -1) s += 20;
     if (a.insulation === 'ocieplony') s += 10;
     if (a.insulation === 'nieocieplony') s -= 10;
+    // Budowa: określony etap + wybór wykonawcy w najbliższym miesiącu = wysoki priorytet handlowy,
+    // także gdy ogrzewanie ruszy dopiero w kolejnym sezonie.
+    if (a.situation === 'budowa') {
+      if (a.buildStage) s += 20;
+      if (a.contractorChoice === 'm1') s += 40;
+      else if (a.contractorChoice === 'm2-3') s += 20;
+      else if (a.contractorChoice === 'nie-wiem') s -= 10;
+    }
     var ex = a.extras || [];
     if (ex.indexOf('pv') > -1) s += 10;
     if (ex.indexOf('dotacja') > -1) s += 5;
@@ -236,27 +276,31 @@
   /* ---------- Wnioski dla klienta (bez cen i bez mocy "z metrażu") ---------- */
   function insights(a) {
     var out = [];
+    var build = a.situation === 'budowa';
     if (a.situation === 'awaria') {
       out.push({ t: 'Wymiana od 9 dni', d: 'Przy awarii działamy w najkrótszym trybie. Jeśli w domu jest już zimno, nie czekaj na nasz telefon i zadzwoń sam.' });
     }
-    if (a.situation === 'budowa') {
-      out.push({ t: 'Dobór pod projekt', d: a.buildStage === 'wykonczenie'
-        ? 'Jesteś na późnym etapie, więc sprawdzimy, co da się jeszcze dopasować w instalacji, zanim zapadną decyzje.'
-        : 'To dobry moment: policzymy straty ciepła z projektu i zgramy montaż z kolejnymi etapami budowy.' });
-    }
-    if (a.emitters === 'grzejniki' || a.emitters === 'oba') {
+    if (build) {
+      if (a.buildStage === 'projekt') out.push({ t: 'Dobór na etapie projektu', d: 'Omówimy projekt i powiemy, które materiały przydadzą się do wyceny. Jeśli masz rzuty domu, przygotuj je do rozmowy.' });
+      else if (a.buildStage === 'wykonczenie') out.push({ t: 'Instalacje już ruszyły', d: 'Omówimy, co zostało już wykonane i co trzeba uzgodnić przed montażem.' });
+      else out.push({ t: 'Budowa w toku', d: 'Omówimy harmonogram i ustalimy, co przygotować na budowie, zanim powstaną instalacje i wylewki.' });
+      if (a.emitters === 'oba') out.push({ t: 'Podłogówka i grzejniki', d: 'Planujesz oba rozwiązania. Omówimy, jak połączyć je w projekcie ogrzewania.' });
+      else if (a.emitters === 'podlogowka') out.push({ t: 'Ogrzewanie podłogowe', d: 'Ustalimy, co uzgodnić w projekcie ogrzewania przed wylewkami.' });
+      else if (a.emitters === 'grzejniki') out.push({ t: 'Grzejniki', d: 'Omówimy, jak dobrać grzejniki razem z pompą w projekcie ogrzewania.' });
+      else if (a.emitters === 'nie-wiem') out.push({ t: 'Instalacja do wyboru', d: 'Omówimy warianty: podłogówkę, grzejniki albo połączenie obu, i co każdy z nich oznacza dla doboru pompy.' });
+    } else if (a.emitters === 'grzejniki' || a.emitters === 'oba') {
       out.push({ t: 'Grzejniki nie przekreślają pompy', d: 'Sprawdzimy, czy wystarczy Daikin Altherma 3 H HT, która grzeje wodą do 70°C i często działa bez zrywania podłóg.' });
     } else if (a.emitters === 'podlogowka') {
       out.push({ t: 'Podłogówka to dobry punkt wyjścia', d: 'Niska temperatura wody sprzyja pracy pompy. Dobór i tak policzymy z OZC, a nie z metrażu.' });
     }
     if (a.insulation === 'nieocieplony' || a.insulation === 'czesciowo') {
-      out.push({ t: 'Uczciwie o ociepleniu', d: 'W słabo ocieplonym domu pompa może się nie opłacić bez docieplenia. Na wizji lokalnej powiemy wprost, od czego zacząć.' });
+      out.push({ t: 'Uczciwie o ociepleniu', d: 'W słabo ocieplonym domu pompa może się nie opłacić bez docieplenia. Na miejscu powiemy wprost, od czego zacząć.' });
     }
     if (a.situation === 'modernizacja' || (a.situation === 'awaria' && a.heating && a.heating !== 'prad')) {
       out.push({ t: 'Dotacja: Czyste Powietrze', d: 'Dla istniejących domów do 35,2 tys. zł na pompę powietrze-woda przy spełnieniu warunków programu. Sprawdzimy, czy się kwalifikujesz, i poprowadzimy wniosek.' });
     }
-    if (a.situation === 'budowa') {
-      out.push({ t: 'Dotacja: Moje Ciepło', d: 'Dla nowych domów do 7 tys. zł na powietrzną pompę ciepła przy spełnieniu warunków. Nabór jest ograniczony budżetem, więc sprawdzimy, czy jest jeszcze otwarty.' });
+    if (build) {
+      out.push({ t: 'Dotacja: Moje Ciepło', d: 'Dla nowych domów do 7 tys. zł na powietrzną pompę ciepła przy spełnieniu warunków. Wniosek składa się po uruchomieniu pompy, a nabór jest ograniczony budżetem, więc sprawdzimy jego stan.' });
     }
     var ex = a.extras || [];
     if (ex.indexOf('pv') > -1) out.push({ t: 'Pompa + fotowoltaika + magazyn', d: 'Policzymy cały system pod jedną odpowiedzialność. Na magazyn energii jest PME2 (do 19 tys. zł, refundacja: najpierw płacisz).' });
@@ -264,6 +308,23 @@
     if (ex.indexOf('cisza') > -1) out.push({ t: 'Cisza za płotem', d: 'Zaplanujemy ustawienie jednostki zewnętrznej, a pracującej pompy możesz posłuchać w naszym salonie w Poznaniu.' });
     if (state.zone === 'border') out.unshift({ t: 'Najpierw potwierdzimy dojazd', d: 'Twój adres jest na granicy obszaru, w którym montujemy i serwisujemy. Doradca zacznie rozmowę od sprawdzenia dojazdu i warunków serwisu.' });
     return out;
+  }
+
+  /* Co dalej – zależnie od sytuacji i etapu budowy (oględziny tylko tam, gdzie mają sens). */
+  function nextSteps(a) {
+    if (a.situation === 'budowa') {
+      var first = a.buildStage === 'projekt'
+        ? 'Rozmowa o projekcie i harmonogramie budowy. Powiemy, które materiały przydadzą się do wyceny.'
+        : a.buildStage === 'wykonczenie'
+          ? 'Rozmowa o tym, co zostało już wykonane i co trzeba uzgodnić przed montażem. W razie potrzeby umówimy wizytę na budowie.'
+          : 'Rozmowa o etapie budowy i harmonogramie kolejnych prac. W razie potrzeby umówimy wizytę na budowie.';
+      return [first,
+        'Obliczenia zapotrzebowania domu na ciepło z projektu i warianty do wyceny.',
+        'Uzgodnienie przygotowań na budowie, montaż i uruchomienie pompy.'];
+    }
+    return ['Rozmowa, w której potwierdzimy Twoje odpowiedzi i ustalimy termin wizyty.',
+      'Oględziny domu i obliczenia zapotrzebowania na ciepło (OZC). Dopiero wtedy dobieramy moc.',
+      'Warianty i oferta bez presji. Decyzja należy do Ciebie.'];
   }
 
   /* ---------- Render ---------- */
@@ -303,11 +364,16 @@
     if (step.type === 'single' || step.type === 'multi') {
       var multi = step.type === 'multi';
       var cur = a[step.id];
-      var hasIcons = step.options.some(function (o) { return o.icon; });
-      var cols = step.options.length > 4 || (!hasIcons && step.options.length === 4) ? ' tiles--2' : '';
+      var opts = step.options;
+      if (step.id === 'situation' && variant().order) {
+        var ord = variant().order;
+        opts = opts.slice().sort(function (x, y) { return ord.indexOf(x.value) - ord.indexOf(y.value); });
+      }
+      var hasIcons = opts.some(function (o) { return o.icon; });
+      var cols = opts.length > 4 || (!hasIcons && opts.length === 4) ? ' tiles--2' : '';
       if (step.id === 'situation') cols = ' tiles--1';
       html += '<div class="tiles' + cols + (hasIcons ? ' tiles--icons' : '') + '" role="' + (multi ? 'group' : 'radiogroup') + '" aria-label="' + esc(val(step.title)) + '">';
-      step.options.forEach(function (o) {
+      opts.forEach(function (o) {
         var on = multi ? (cur || []).indexOf(o.value) > -1 : cur === o.value;
         html += '<button type="button" class="tile' + (on ? ' is-on' : '') + '" data-opt="' + esc(o.value) + '" role="' + (multi ? 'checkbox' : 'radio') + '" aria-checked="' + on + '">';
         if (o.icon) html += '<span class="tile__ico">' + icon(o.icon) + '</span>';
@@ -376,7 +442,7 @@
     h += consent('mkt_email', 'Zgadzam się na otrzymywanie informacji marketingowych e-mailem.');
     h += '</details>';
     h += '<p class="legal">Administratorem danych jest ' + esc((C.company && C.company.name) || 'Niezależny Dom Sp. z o.o.') + '. Dane przetwarzamy, żeby odpowiedzieć na Twoje zapytanie i przygotować dobór (art. 6 ust. 1 lit. b RODO). <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</p>';
-    h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Wyślij i umów dobór</button>';
+    h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Poproś o kontakt w sprawie wyceny</button>';
     h += '<p class="field__err field__err--form" role="alert" data-form-err></p>';
     h += '<p class="quiz__foot">' + esc(C.contactPromise || '') + '</p>';
     h += '</form>';
@@ -437,17 +503,19 @@
     var html = '<div class="quiz__body quiz__body--done">';
     html += '<span class="quiz__badge quiz__badge--ok">' + icon('check') + '</span>';
     html += '<h2 class="quiz__title" tabindex="-1">Dziękujemy' + (name ? ', ' + esc(name) : '') + '. Mamy wszystko, czego potrzebujemy.</h2>';
-    html += '<p class="quiz__hint">' + esc(C.contactPromise || '') + ' Oddzwoni ' + esc(C.advisorName || 'nasz doradca') + ', który przeprowadzi Cię przez dobór.</p>';
+    // Szczegóły (co przygotować) są w kartach "Co omówimy" – tu tylko krótka zapowiedź telefonu.
+    var why = a.situation === 'budowa'
+      ? 'żeby porozmawiać o projekcie i terminie prac.'
+      : 'żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny.';
+    html += '<p class="quiz__hint">Oddzwoni ' + esc(C.advisorName || 'nasz doradca') + ', ' + esc(why) + ' ' + esc(C.contactPromise || '') + '</p>';
     if (urgent) html += '<a class="btn btn--primary btn--block" data-phone-loc="quiz_podziekowanie_awaria" href="' + esc(C.phoneHref) + '">' + icon('phone', 'ico') + ' Zimno w domu? Zadzwoń: ' + esc(C.phone) + '</a>';
     if (list.length) {
-      html += '<h3 class="quiz__sub mono">Co już wiemy o Twoim domu</h3><ul class="insights">';
+      html += '<h3 class="quiz__sub mono">' + (a.situation === 'budowa' ? 'Co omówimy' : 'Co już wiemy o Twoim domu') + '</h3><ul class="insights">';
       list.forEach(function (p) { html += '<li><strong>' + esc(p.t) + '</strong><span>' + esc(p.d) + '</span></li>'; });
       html += '</ul>';
     }
     html += '<h3 class="quiz__sub mono">Co dalej</h3><ol class="next">';
-    html += '<li>Rozmowa, w której potwierdzimy Twoje odpowiedzi i ustalimy termin wizji lokalnej.</li>';
-    html += '<li>Wizja lokalna i obliczenia strat ciepła (OZC). Dopiero wtedy dobieramy moc.</li>';
-    html += '<li>Warianty i oferta bez presji. Decyzja należy do Ciebie.</li>';
+    nextSteps(a).forEach(function (t) { html += '<li>' + esc(t) + '</li>'; });
     html += '</ol>';
     html += '<button type="button" class="btn btn--link" data-restart>Wypełnij od nowa</button>';
     html += '</div>';
@@ -681,6 +749,7 @@
       qualification_status: qualification(),
       lead_score: sc.score,
       lead_grade: sc.grade,
+      score_version: SCORE_VERSION,
       postcode: a.postcode,
       city: a.contact.city || '',
       service_zone: state.zone,
