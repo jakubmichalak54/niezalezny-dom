@@ -1,0 +1,708 @@
+/*
+ * Niezależny Dom – quiz kwalifikujący (zamiast klasycznego formularza).
+ * Rola quizu: zmierzyć i posortować leada (segment, pilność, typ domu, zasięg).
+ * Przekonywanie robią sekcje strony, nie pytania.
+ */
+(function () {
+  'use strict';
+
+  var C = window.ND_CONFIG || {};
+  var root = document.getElementById('quiz');
+  if (!root) return;
+
+  var STORE_KEY = 'nd_quiz_v1';
+  var TRACK_KEY = 'nd_tracking_v1';
+
+  /* ---------- Ikony (linia 24x24) ---------- */
+  var I = {
+    alert: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>',
+    swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    build: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 12v6M9 15h6"/>',
+    flame: '<path d="M12 3c.5 3 4.5 4.8 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.4 1.4-3.6 1.9-5.6.9 1 1.6 1.8 2.6 2.1C12.3 7 12.4 5 12 3z"/>',
+    coal: '<path d="m4 15 4-6 5 2 4-3 3 7-5 5H8z"/>',
+    pellet: '<circle cx="7" cy="8" r="2"/><circle cx="15" cy="7" r="2"/><circle cx="11" cy="13" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="17" r="2"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    bolt: '<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',
+    dots: '<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>',
+    radiator: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7.5 6v12M12 6v12M16.5 6v12M5 20v1M19 20v1"/>',
+    floor: '<path d="M3 8c3 0 3 3 6 3s3-3 6-3 3 3 6 3M3 15c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/>',
+    both: '<rect x="3" y="3" width="18" height="9" rx="2"/><path d="M8 3v9M12 3v9M16 3v9M3 17c3 0 3 2.5 6 2.5S12 17 15 17s3 2.5 6 2.5"/>',
+    question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+    back: '<path d="M15 6l-6 6 6 6"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    check: '<path d="m5 12 5 5 9-10"/>',
+    pin: '<path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'
+  };
+  function icon(name, cls) {
+    return '<svg class="' + (cls || 'qico') + '" viewBox="0 0 24 24" aria-hidden="true">' + (I[name] || '') + '</svg>';
+  }
+
+  /* ---------- Definicja pytań ---------- */
+  var notBuild = function (a) { return a.situation !== 'budowa'; };
+  var notUrgent = function (a) { return a.situation !== 'awaria'; };
+
+  var STEPS = [
+    {
+      id: 'situation', type: 'single',
+      title: 'Od czego zaczynamy?',
+      hint: 'Od tego zależą kolejne pytania. Przy awarii skrócimy quiz do minimum.',
+      options: [
+        { value: 'awaria', label: 'Piec się zepsuł albo zaraz padnie', sub: 'Potrzebuję ciepła szybko', icon: 'alert' },
+        { value: 'modernizacja', label: 'Chcę wymienić stary piec', sub: 'Dom już stoi', icon: 'swap' },
+        { value: 'budowa', label: 'Buduję dom', sub: 'Wybieram ogrzewanie', icon: 'build' }
+      ]
+    },
+    {
+      id: 'postcode', type: 'postcode',
+      title: 'Gdzie jest dom?',
+      hint: 'Montujemy i serwisujemy do ok. 150 km od Poznania. Wystarczy kod pocztowy.'
+    },
+    {
+      id: 'heating', type: 'single', when: notBuild,
+      title: 'Czym ogrzewasz dom dziś?',
+      hint: 'Od tego zależy m.in., z której dotacji możesz skorzystać.',
+      options: [
+        { value: 'gaz', label: 'Gaz', icon: 'flame' },
+        { value: 'wegiel', label: 'Węgiel lub drewno', icon: 'coal' },
+        { value: 'pellet', label: 'Pellet', icon: 'pellet' },
+        { value: 'olej', label: 'Olej', icon: 'drop' },
+        { value: 'prad', label: 'Prąd', icon: 'bolt' },
+        { value: 'inne', label: 'Inne', icon: 'dots' }
+      ]
+    },
+    {
+      id: 'buildStage', type: 'single', when: function (a) { return a.situation === 'budowa'; },
+      title: 'Na jakim etapie jest budowa?',
+      hint: 'Pompę najlepiej zaplanować przed instalacjami i wylewkami. Wtedy dobieramy ją pod projekt.',
+      options: [
+        { value: 'projekt', label: 'Projekt lub pozwolenie' },
+        { value: 'sso', label: 'Stan surowy otwarty' },
+        { value: 'ssz', label: 'Stan surowy zamknięty' },
+        { value: 'wykonczenie', label: 'Instalacje lub wykończenie' }
+      ]
+    },
+    {
+      id: 'area', type: 'single',
+      title: 'Ile metrów kwadratowych ogrzewasz?',
+      hint: 'Metraż to tylko punkt wyjścia. Moc i tak policzymy z obliczeń strat ciepła (OZC).',
+      options: [
+        { value: 'do100', label: 'do 100 m²' },
+        { value: '100-150', label: '100–150 m²' },
+        { value: '150-200', label: '150–200 m²' },
+        { value: '200-250', label: '200–250 m²' },
+        { value: '250+', label: 'ponad 250 m²' },
+        { value: 'nie-wiem', label: 'Nie wiem' }
+      ]
+    },
+    {
+      id: 'insulation', type: 'single', when: function (a) { return a.situation === 'modernizacja'; },
+      title: 'Jak ocieplony jest dom?',
+      hint: 'Pytamy, bo powiemy Ci wprost, jeśli bez docieplenia pompa się nie opłaci.',
+      options: [
+        { value: 'ocieplony', label: 'Ocieplony', sub: 'Ściany i dach, dobre okna' },
+        { value: 'czesciowo', label: 'Częściowo ocieplony' },
+        { value: 'nieocieplony', label: 'Nieocieplony' },
+        { value: 'nie-wiem', label: 'Nie wiem' }
+      ]
+    },
+    {
+      id: 'emitters', type: 'single', when: notUrgent,
+      title: function (a) { return a.situation === 'budowa' ? 'Jakie ogrzewanie planujesz w domu?' : 'Jak grzeje się dom?'; },
+      hint: function (a) {
+        return a.situation === 'budowa'
+          ? 'Od instalacji zależy temperatura wody, a więc dobór i koszt pracy pompy.'
+          : 'Przy grzejnikach sprawdzimy, czy wystarczy Daikin Altherma 3 H HT, która grzeje wodą do 70°C bez zrywania podłóg.';
+      },
+      options: [
+        { value: 'grzejniki', label: 'Grzejniki', icon: 'radiator' },
+        { value: 'podlogowka', label: 'Ogrzewanie podłogowe', icon: 'floor' },
+        { value: 'oba', label: 'Podłogówka i grzejniki', icon: 'both' },
+        { value: 'nie-wiem', label: 'Nie wiem', icon: 'question' }
+      ]
+    },
+    {
+      id: 'timing', type: 'single', when: notUrgent,
+      title: function (a) { return a.situation === 'budowa' ? 'Kiedy ogrzewanie ma ruszyć?' : 'Kiedy chcesz mieć nowe ogrzewanie?'; },
+      hint: 'Dzięki temu zaplanujemy wizję lokalną i montaż w realnym terminie.',
+      options: [
+        { value: 'asap', label: 'Jak najszybciej' },
+        { value: '3-6', label: 'W ciągu 3–6 miesięcy' },
+        { value: '6-12', label: 'W ciągu roku' },
+        { value: 'info', label: 'Na razie zbieram informacje' }
+      ]
+    },
+    {
+      id: 'extras', type: 'multi', when: notUrgent,
+      title: 'Co jeszcze jest dla Ciebie ważne?',
+      hint: 'Możesz zaznaczyć kilka odpowiedzi albo przejść dalej.',
+      options: [
+        { value: 'dotacja', label: 'Pomoc z dotacją' },
+        { value: 'raty', label: 'Finansowanie w ratach' },
+        { value: 'pv', label: 'Fotowoltaika lub magazyn energii' },
+        { value: 'cisza', label: 'Cicha praca, bo sąsiedzi są blisko' }
+      ]
+    },
+    { id: 'contact', type: 'contact', title: 'Gotowe. Gdzie oddzwonić?' }
+  ];
+
+  var LABELS = {};
+  STEPS.forEach(function (s) {
+    if (s.options) {
+      LABELS[s.id] = {};
+      s.options.forEach(function (o) { LABELS[s.id][o.value] = o.label; });
+    }
+  });
+
+  /* ---------- Stan ---------- */
+  var state = load() || fresh();
+  function fresh() { return { answers: {}, stepId: 'situation', zone: null, started: false, done: false, outOfArea: false }; }
+  function load() {
+    try { var s = JSON.parse(sessionStorage.getItem(STORE_KEY)); return s && s.answers ? s : null; } catch (e) { return null; }
+  }
+  function save() { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* prywatny tryb */ } }
+
+  function val(x) { return typeof x === 'function' ? x(state.answers) : x; }
+  function stepById(id) { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === id) return STEPS[i]; return STEPS[0]; }
+  function activeSteps() { return STEPS.filter(function (s) { return !s.when || s.when(state.answers); }); }
+
+  /* ---------- Śledzenie ---------- */
+  captureTracking();
+  function captureTracking() {
+    var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'v'];
+    var p = new URLSearchParams(location.search);
+    var stored = {};
+    try { stored = JSON.parse(sessionStorage.getItem(TRACK_KEY)) || {}; } catch (e) { /* */ }
+    var changed = false;
+    keys.forEach(function (k) { if (p.get(k) && !stored[k]) { stored[k] = p.get(k); changed = true; } });
+    if (!stored.landing_url) { stored.landing_url = location.href; stored.referrer = document.referrer || ''; changed = true; }
+    if (changed) try { sessionStorage.setItem(TRACK_KEY, JSON.stringify(stored)); } catch (e) { /* */ }
+  }
+  function getTracking() {
+    var t = {};
+    try { t = JSON.parse(sessionStorage.getItem(TRACK_KEY)) || {}; } catch (e) { /* */ }
+    t.fbp = cookie('_fbp');
+    t.fbc = cookie('_fbc') || (t.fbclid ? 'fb.1.' + Date.now() + '.' + t.fbclid : '');
+    t.variant = document.documentElement.getAttribute('data-variant') || 'default';
+    return t;
+  }
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function track(event, data) {
+    window.dataLayer = window.dataLayer || [];
+    var payload = { event: event };
+    for (var k in data) payload[k] = data[k];
+    window.dataLayer.push(payload);
+  }
+
+  /* ---------- Zasięg ---------- */
+  function zoneFor(code) {
+    var area = C.serviceArea || { core: [], border: [] };
+    var p = code.slice(0, 2);
+    if (area.core.indexOf(p) > -1) return 'in';
+    if (area.border.indexOf(p) > -1) return 'border';
+    return 'out';
+  }
+
+  /* ---------- Ocena leada (do kalibracji po ~100 leadach) ---------- */
+  function score(a) {
+    if (a.situation === 'awaria') return { score: 100, grade: 'A' };
+    var s = 0;
+    if (a.timing === 'asap' || a.timing === '3-6') s += 30;
+    else if (a.timing === '6-12') s += 10;
+    else if (a.timing === 'info') s -= 10;
+    if (a.situation === 'modernizacja' && ['wegiel', 'gaz', 'pellet', 'olej'].indexOf(a.heating) > -1) s += 20;
+    if (a.situation === 'budowa') s += (a.buildStage === 'projekt' || a.buildStage === 'sso') ? 20 : 10;
+    if (a.insulation === 'ocieplony') s += 10;
+    if (a.insulation === 'nieocieplony') s -= 10;
+    var ex = a.extras || [];
+    if (ex.indexOf('pv') > -1) s += 10;
+    if (ex.indexOf('dotacja') > -1) s += 5;
+    if (state.zone === 'border') s -= 10;
+    return { score: s, grade: s >= 50 ? 'A' : s >= 25 ? 'B' : 'C' };
+  }
+
+  /* ---------- Wnioski dla klienta (bez cen i bez mocy "z metrażu") ---------- */
+  function insights(a) {
+    var out = [];
+    if (a.situation === 'awaria') {
+      out.push({ t: 'Wymiana od 9 dni', d: 'Przy awarii działamy w najkrótszym trybie. Jeśli w domu jest już zimno, nie czekaj na nasz telefon i zadzwoń sam.' });
+    }
+    if (a.situation === 'budowa') {
+      out.push({ t: 'Dobór pod projekt', d: a.buildStage === 'wykonczenie'
+        ? 'Jesteś na późnym etapie, więc sprawdzimy, co da się jeszcze dopasować w instalacji, zanim zapadną decyzje.'
+        : 'To dobry moment: policzymy straty ciepła z projektu i zgramy montaż z kolejnymi etapami budowy.' });
+    }
+    if (a.emitters === 'grzejniki' || a.emitters === 'oba') {
+      out.push({ t: 'Grzejniki nie przekreślają pompy', d: 'Sprawdzimy, czy wystarczy Daikin Altherma 3 H HT, która grzeje wodą do 70°C i często działa bez zrywania podłóg.' });
+    } else if (a.emitters === 'podlogowka') {
+      out.push({ t: 'Podłogówka to dobry punkt wyjścia', d: 'Niska temperatura wody sprzyja pracy pompy. Dobór i tak policzymy z OZC, a nie z metrażu.' });
+    }
+    if (a.insulation === 'nieocieplony' || a.insulation === 'czesciowo') {
+      out.push({ t: 'Uczciwie o ociepleniu', d: 'W słabo ocieplonym domu pompa może się nie opłacić bez docieplenia. Na wizji lokalnej powiemy wprost, od czego zacząć.' });
+    }
+    if (a.situation === 'modernizacja' || (a.situation === 'awaria' && a.heating && a.heating !== 'prad')) {
+      out.push({ t: 'Dotacja: Czyste Powietrze', d: 'Dla istniejących domów do 35,2 tys. zł na pompę powietrze-woda przy spełnieniu warunków programu. Sprawdzimy, czy się kwalifikujesz, i poprowadzimy wniosek.' });
+    }
+    if (a.situation === 'budowa') {
+      out.push({ t: 'Dotacja: Moje Ciepło', d: 'Dla nowych domów do 7 tys. zł na powietrzną pompę ciepła przy spełnieniu warunków. Nabór jest ograniczony budżetem, więc sprawdzimy, czy jest jeszcze otwarty.' });
+    }
+    var ex = a.extras || [];
+    if (ex.indexOf('pv') > -1) out.push({ t: 'Pompa + fotowoltaika + magazyn', d: 'Policzymy cały system pod jedną odpowiedzialność. Na magazyn energii jest PME2 (do 19 tys. zł, refundacja: najpierw płacisz).' });
+    if (ex.indexOf('raty') > -1) out.push({ t: 'Rata zamiast rachunku', d: 'Przedstawimy kredyt lub leasing przez współpracującego brokera.' });
+    if (ex.indexOf('cisza') > -1) out.push({ t: 'Cisza za płotem', d: 'Zaplanujemy ustawienie jednostki zewnętrznej, a pracującej pompy możesz posłuchać w naszym salonie w Poznaniu.' });
+    if (state.zone === 'border') out.push({ t: 'Granica naszego zasięgu', d: 'Twoja miejscowość może być na granicy obszaru, w którym działamy. Potwierdzimy dojazd i warunki serwisu w rozmowie.' });
+    return out;
+  }
+
+  /* ---------- Render ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+
+  function render(focus) {
+    if (state.done) return renderDone(focus);
+    if (state.outOfArea) return renderOut(focus);
+    var step = stepById(state.stepId);
+    var list = activeSteps();
+    var idx = Math.max(0, list.indexOf(step));
+    var total = list.length;
+    var a = state.answers;
+    var html = '';
+
+    html += '<div class="quiz__head">';
+    if (idx > 0) html += '<button type="button" class="quiz__back" data-back>' + icon('back') + '<span>Wstecz</span></button>';
+    else html += '<span class="quiz__label mono">Dobór w ok. 2 minuty</span>';
+    html += '<span class="quiz__count mono">Krok ' + (idx + 1) + ' z ' + total + '</span>';
+    html += '</div>';
+    html += '<div class="quiz__bar" role="progressbar" aria-label="Postęp quizu" aria-valuemin="1" aria-valuemax="' + total + '" aria-valuenow="' + (idx + 1) + '"><span style="width:' + Math.round(((idx + 1) / total) * 100) + '%"></span></div>';
+
+    html += '<div class="quiz__body">';
+    html += '<h2 class="quiz__title" tabindex="-1">' + esc(val(step.title)) + '</h2>';
+    if (step.hint) html += '<p class="quiz__hint">' + esc(val(step.hint)) + '</p>';
+
+    if (step.type === 'single' || step.type === 'multi') {
+      var multi = step.type === 'multi';
+      var cur = a[step.id];
+      var hasIcons = step.options.some(function (o) { return o.icon; });
+      var cols = step.options.length > 4 || (!hasIcons && step.options.length === 4) ? ' tiles--2' : '';
+      if (step.id === 'situation') cols = ' tiles--1';
+      html += '<div class="tiles' + cols + (hasIcons ? ' tiles--icons' : '') + '" role="' + (multi ? 'group' : 'radiogroup') + '" aria-label="' + esc(val(step.title)) + '">';
+      step.options.forEach(function (o) {
+        var on = multi ? (cur || []).indexOf(o.value) > -1 : cur === o.value;
+        html += '<button type="button" class="tile' + (on ? ' is-on' : '') + '" data-opt="' + esc(o.value) + '" role="' + (multi ? 'checkbox' : 'radio') + '" aria-checked="' + on + '">';
+        if (o.icon) html += '<span class="tile__ico">' + icon(o.icon) + '</span>';
+        html += '<span class="tile__txt"><span class="tile__label">' + esc(o.label) + '</span>' + (o.sub ? '<span class="tile__sub">' + esc(o.sub) + '</span>' : '') + '</span>';
+        if (multi) html += '<span class="tile__check">' + icon('check') + '</span>';
+        html += '</button>';
+      });
+      html += '</div>';
+      if (multi) html += '<button type="button" class="btn btn--primary btn--block quiz__next" data-next>' + ((cur || []).length ? 'Dalej' : 'Pomiń') + '</button>';
+      if (step.id === 'situation') html += '<p class="quiz__foot">Bez zobowiązań · Bez call center · Oddzwania doradca, nie handlowiec</p>';
+    }
+
+    if (step.type === 'postcode') {
+      html += '<form class="pc" data-pc novalidate>';
+      html += '<label class="field__label" for="nd-pc">Kod pocztowy</label>';
+      html += '<div class="pc__row"><span class="pc__ico">' + icon('pin') + '</span><input id="nd-pc" class="input input--pc" name="postcode" inputmode="numeric" autocomplete="postal-code" placeholder="np. 62-020" maxlength="6" value="' + esc(a.postcode || '') + '" aria-describedby="nd-pc-err"></div>';
+      html += '<p class="field__err" id="nd-pc-err" role="alert"></p>';
+      html += '<button type="submit" class="btn btn--primary btn--block">Dalej</button>';
+      html += '</form>';
+    }
+
+    if (step.type === 'contact') html += contactForm();
+
+    html += '</div>';
+    root.setAttribute('data-step', step.id);
+    root.innerHTML = html;
+    bind(step);
+    if (focus) focusTitle();
+  }
+
+  function contactForm() {
+    var a = state.answers;
+    var c = a.contact || {};
+    var urgent = a.situation === 'awaria';
+    // Przy awarii najpierw telefon, bez podsumowania – liczy się czas.
+    var preview = urgent ? [] : insights(a).slice(0, 2);
+    var h = '';
+    if (preview.length) {
+      h += '<ul class="preview">';
+      preview.forEach(function (p) { h += '<li>' + icon('check', 'qico qico--sm') + '<span><strong>' + esc(p.t) + '.</strong> ' + esc(p.d) + '</span></li>'; });
+      h += '</ul>';
+    }
+    if (urgent) {
+      h += '<a class="btn btn--dark btn--block quiz__call" href="' + esc(C.phoneHref || 'tel:+48534614455') + '">' + icon('phone', 'ico') + ' Pilne? Zadzwoń teraz: ' + esc(C.phone) + '</a>';
+      h += '<p class="quiz__or mono">albo zostaw numer, a oddzwonimy</p>';
+    }
+    h += '<form class="contact" data-contact novalidate>';
+    h += field('name', 'Imię', 'text', c.name, 'given-name', 'Jak mamy się do Ciebie zwracać?');
+    h += field('phone', 'Telefon', 'tel', c.phone, 'tel', 'Oddzwonimy raz, żeby umówić dobór. Bez telemarketingu.', '+48 ');
+    h += field('email', 'E-mail (opcjonalnie)', 'email', c.email, 'email', 'Wyślemy podsumowanie Twoich odpowiedzi.');
+    h += '<fieldset class="when"><legend class="field__label">Kiedy najlepiej dzwonić?</legend><div class="when__row">';
+    [['rano', 'Rano'], ['popoludnie', 'Po południu'], ['obojetnie', 'Obojętnie']].forEach(function (o) {
+      var on = (c.when || 'obojetnie') === o[0];
+      h += '<label class="chip-radio"><input type="radio" name="when" value="' + o[0] + '"' + (on ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
+    });
+    h += '</div></fieldset>';
+    h += '<details class="consents"><summary>Zgody marketingowe (opcjonalne)</summary>';
+    h += '<p class="consents__intro">Możesz zgodzić się na informacje o ofercie i promocjach. Każdą zgodę możesz w dowolnej chwili wycofać.</p>';
+    h += consent('mkt_phone', 'Zgadzam się na kontakt telefoniczny w celach marketingowych.');
+    h += consent('mkt_sms', 'Zgadzam się na otrzymywanie informacji marketingowych SMS-em.');
+    h += consent('mkt_email', 'Zgadzam się na otrzymywanie informacji marketingowych e-mailem.');
+    h += '</details>';
+    h += '<p class="legal">Administratorem danych jest ' + esc((C.company && C.company.name) || 'Niezależny Dom Sp. z o.o.') + '. Dane przetwarzamy, żeby odpowiedzieć na Twoje zapytanie i przygotować dobór (art. 6 ust. 1 lit. b RODO). <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</p>';
+    h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Wyślij i umów dobór</button>';
+    h += '<p class="field__err field__err--form" role="alert" data-form-err></p>';
+    h += '<p class="quiz__foot">' + esc(C.contactPromise || '') + '</p>';
+    h += '</form>';
+    return h;
+  }
+  function field(name, label, type, value, ac, help, placeholder) {
+    var id = 'nd-' + name;
+    return '<div class="field"><label class="field__label" for="' + id + '">' + label + '</label>' +
+      '<input class="input" id="' + id + '" name="' + name + '" type="' + type + '" autocomplete="' + ac + '"' +
+      (type === 'tel' ? ' inputmode="tel"' : '') + (placeholder ? ' placeholder="' + placeholder + '"' : '') +
+      ' value="' + esc(value || '') + '" aria-describedby="' + id + '-help ' + id + '-err">' +
+      '<p class="field__help" id="' + id + '-help">' + help + '</p><p class="field__err" id="' + id + '-err" role="alert"></p></div>';
+  }
+  function consent(name, text) {
+    return '<label class="check"><input type="checkbox" name="' + name + '"><span>' + text + '</span></label>';
+  }
+
+  function renderOut(focus) {
+    root.setAttribute('data-step', 'out');
+    var html = '<div class="quiz__head"><button type="button" class="quiz__back" data-back>' + icon('back') + '<span>Zmień kod</span></button></div>';
+    html += '<div class="quiz__body quiz__body--center">';
+    html += '<span class="quiz__badge">' + icon('pin') + '</span>';
+    html += '<h2 class="quiz__title" tabindex="-1">Do Twojej miejscowości nie dojedziemy z taką jakością, jakiej oczekujesz</h2>';
+    html += '<p class="quiz__hint">Montujemy i serwisujemy do ok. 150 km od Poznania, bo po montażu chcemy być blisko, gdy coś się stanie. Przy pompie ciepła serwis jest ważniejszy niż sam montaż.</p>';
+    html += '<p class="quiz__hint">Poszukaj autoryzowanego instalatora Daikin bliżej siebie na <a class="link" href="' + esc(C.daikinUrl || 'https://www.daikin.pl/') + '" target="_blank" rel="noopener">stronie producenta</a>.</p>';
+    html += '<p class="quiz__hint">Myślisz, że to pomyłka? Zadzwoń: <a class="link" href="' + esc(C.phoneHref) + '">' + esc(C.phone) + '</a>.</p>';
+    html += '</div>';
+    root.innerHTML = html;
+    root.querySelector('[data-back]').addEventListener('click', function () { state.outOfArea = false; save(); render(true); });
+    if (focus) focusTitle();
+  }
+
+  function renderDone(focus) {
+    root.setAttribute('data-step', 'done');
+    var a = state.answers;
+    var name = (a.contact && a.contact.name) || '';
+    var urgent = a.situation === 'awaria';
+    var list = insights(a);
+    var html = '<div class="quiz__body quiz__body--done">';
+    html += '<span class="quiz__badge quiz__badge--ok">' + icon('check') + '</span>';
+    html += '<h2 class="quiz__title" tabindex="-1">Dziękujemy' + (name ? ', ' + esc(name) : '') + '. Mamy wszystko, czego potrzebujemy.</h2>';
+    html += '<p class="quiz__hint">' + esc(C.contactPromise || '') + ' Oddzwoni ' + esc(C.advisorName || 'nasz doradca') + ', który przeprowadzi Cię przez dobór.</p>';
+    if (urgent) html += '<a class="btn btn--primary btn--block" href="' + esc(C.phoneHref) + '">' + icon('phone', 'ico') + ' Zimno w domu? Zadzwoń: ' + esc(C.phone) + '</a>';
+    if (list.length) {
+      html += '<h3 class="quiz__sub mono">Co już wiemy o Twoim domu</h3><ul class="insights">';
+      list.forEach(function (p) { html += '<li><strong>' + esc(p.t) + '</strong><span>' + esc(p.d) + '</span></li>'; });
+      html += '</ul>';
+    }
+    html += '<h3 class="quiz__sub mono">Co dalej</h3><ol class="next">';
+    html += '<li>Rozmowa, w której potwierdzimy Twoje odpowiedzi i ustalimy termin wizji lokalnej.</li>';
+    html += '<li>Wizja lokalna i obliczenia strat ciepła (OZC). Dopiero wtedy dobieramy moc.</li>';
+    html += '<li>Warianty i oferta bez presji. Decyzja należy do Ciebie.</li>';
+    html += '</ol>';
+    html += '<button type="button" class="btn btn--link" data-restart>Wypełnij od nowa</button>';
+    html += '</div>';
+    root.innerHTML = html;
+    root.querySelector('[data-restart]').addEventListener('click', function () { state = fresh(); save(); render(true); });
+    if (focus) focusTitle();
+  }
+
+  function focusTitle() {
+    var t = root.querySelector('.quiz__title');
+    if (t) t.focus({ preventScroll: true });
+    var r = root.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) {
+      var y = window.scrollY + r.top - 80;
+      window.scrollTo({ top: y, behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }
+  }
+  function reduceMotion() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  /* ---------- Zdarzenia ---------- */
+  function bind(step) {
+    var back = root.querySelector('[data-back]');
+    if (back) back.addEventListener('click', goBack);
+
+    if (step.type === 'single') {
+      root.querySelectorAll('[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-opt');
+          answer(step.id, v);
+          root.querySelectorAll('[data-opt]').forEach(function (x) { x.classList.remove('is-on'); x.setAttribute('aria-checked', 'false'); });
+          b.classList.add('is-on'); b.setAttribute('aria-checked', 'true');
+          setTimeout(next, reduceMotion() ? 0 : 180);
+        });
+      });
+    }
+
+    if (step.type === 'multi') {
+      var btnNext = root.querySelector('[data-next]');
+      root.querySelectorAll('[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-opt');
+          var arr = (state.answers[step.id] || []).slice();
+          var i = arr.indexOf(v);
+          if (i > -1) arr.splice(i, 1); else arr.push(v);
+          state.answers[step.id] = arr; save();
+          var on = arr.indexOf(v) > -1;
+          b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on));
+          btnNext.textContent = arr.length ? 'Dalej' : 'Pomiń';
+        });
+      });
+      btnNext.addEventListener('click', function () {
+        if (!state.answers[step.id]) state.answers[step.id] = [];
+        trackStep(step); next();
+      });
+    }
+
+    if (step.type === 'postcode') {
+      var form = root.querySelector('[data-pc]');
+      var input = form.querySelector('input');
+      var err = form.querySelector('.field__err');
+      input.addEventListener('input', function () {
+        var d = input.value.replace(/\D/g, '').slice(0, 5);
+        input.value = d.length > 2 ? d.slice(0, 2) + '-' + d.slice(2) : d;
+        if (err.textContent && /^\d{2}-\d{3}$/.test(input.value)) { err.textContent = ''; input.removeAttribute('aria-invalid'); }
+      });
+      if (!('ontouchstart' in window)) setTimeout(function () { input.focus({ preventScroll: true }); }, 50);
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = input.value.trim();
+        if (!/^\d{2}-\d{3}$/.test(v)) {
+          err.textContent = 'Wpisz kod w formacie 00-000.';
+          input.setAttribute('aria-invalid', 'true');
+          input.focus();
+          return;
+        }
+        state.answers.postcode = v;
+        state.zone = zoneFor(v);
+        save();
+        if (state.zone === 'out') {
+          state.outOfArea = true; save();
+          track('quiz_out_of_area', { postcode_prefix: v.slice(0, 2) });
+          render(true);
+          return;
+        }
+        trackStep(step); next();
+      });
+    }
+
+    if (step.type === 'contact') bindContact();
+  }
+
+  function answer(id, v) {
+    if (!state.started) { state.started = true; track('quiz_start', { segment: id === 'situation' ? v : state.answers.situation }); }
+    state.answers[id] = v;
+    save();
+    trackStep(stepById(id));
+  }
+  function trackStep(step) {
+    var list = activeSteps();
+    var a = state.answers[step.id];
+    track('quiz_step', { step_id: step.id, step_index: list.indexOf(step) + 1, step_answer: Array.isArray(a) ? a.join(',') : (step.id === 'postcode' ? (a || '').slice(0, 2) : a) });
+  }
+  function next() {
+    var list = activeSteps();
+    var i = list.indexOf(stepById(state.stepId));
+    if (i < list.length - 1) { state.stepId = list[i + 1].id; save(); render(true); }
+  }
+  function goBack() {
+    var list = activeSteps();
+    var i = list.indexOf(stepById(state.stepId));
+    if (i > 0) { state.stepId = list[i - 1].id; save(); render(true); }
+  }
+
+  /* ---------- Formularz kontaktowy ---------- */
+  var V = {
+    name: function (v) { return v.trim().length >= 2 ? '' : 'Podaj imię.'; },
+    phone: function (v) { return normPhone(v) ? '' : 'Podaj numer telefonu (9 cyfr).'; },
+    email: function (v) { return !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Sprawdź adres e-mail.'; }
+  };
+  function normPhone(v) {
+    var d = String(v).replace(/\D/g, '');
+    if (d.length === 11 && d.indexOf('48') === 0) d = d.slice(2);
+    return /^\d{9}$/.test(d) ? '+48' + d : '';
+  }
+  function formatPhone(v) {
+    var t = v.trim();
+    var hasPrefix = /^\+48/.test(t);
+    var d = (hasPrefix ? t.slice(3) : t).replace(/\D/g, '');
+    if (!hasPrefix && d.indexOf('48') === 0 && d.length > 9) d = d.slice(2);
+    d = d.slice(0, 9);
+    var parts = [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean);
+    return parts.length ? '+48 ' + parts.join(' ') : '';
+  }
+
+  function bindContact() {
+    var form = root.querySelector('[data-contact]');
+    var fields = ['name', 'phone', 'email'];
+    fields.forEach(function (n) {
+      var el = form.elements[n];
+      el.addEventListener('blur', function () { showErr(el, V[n](el.value)); persist(form); });
+      el.addEventListener('input', function () {
+        if (n === 'phone') {
+          // Formatujemy tylko, gdy kursor jest na końcu – nie przeszkadzamy w poprawkach w środku.
+          if (el.selectionStart === el.value.length) {
+            var f = formatPhone(el.value);
+            if (f !== el.value) el.value = f;
+          }
+        }
+        if (el.getAttribute('aria-invalid') === 'true' && !V[n](el.value)) showErr(el, '');
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var firstBad = null;
+      fields.forEach(function (n) {
+        var el = form.elements[n];
+        var m = V[n](el.value);
+        showErr(el, m);
+        if (m && !firstBad) firstBad = el;
+      });
+      if (firstBad) { firstBad.focus(); return; }
+      persist(form);
+      submit(form);
+    });
+  }
+  function showErr(el, msg) {
+    var err = document.getElementById(el.id + '-err');
+    if (err) err.textContent = msg;
+    if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+  }
+  function persist(form) {
+    state.answers.contact = {
+      name: form.elements.name.value.trim(),
+      phone: form.elements.phone.value.trim(),
+      email: form.elements.email.value.trim(),
+      when: (form.querySelector('input[name="when"]:checked') || {}).value || 'obojetnie'
+    };
+    save();
+  }
+
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  function buildPayload(form) {
+    var a = state.answers;
+    var sc = score(a);
+    var readable = {};
+    Object.keys(a).forEach(function (k) {
+      if (k === 'contact' || k === 'postcode') return;
+      var v = a[k];
+      readable[k] = Array.isArray(v) ? v.map(function (x) { return (LABELS[k] || {})[x] || x; }) : ((LABELS[k] || {})[v] || v);
+    });
+    var now = new Date().toISOString();
+    var consentText = {};
+    ['mkt_phone', 'mkt_sms', 'mkt_email'].forEach(function (n) {
+      var el = form.elements[n];
+      consentText[n] = { granted: !!el.checked, text: el.parentNode.textContent.trim() };
+    });
+    return {
+      event_id: uuid(),
+      created_at: now,
+      source: 'lp-pompy-ciepla-quiz',
+      segment: a.situation,
+      lead_score: sc.score,
+      lead_grade: sc.grade,
+      postcode: a.postcode,
+      service_zone: state.zone,
+      answers: readable,
+      answers_raw: Object.assign({}, a, { contact: undefined }),
+      contact: {
+        name: a.contact.name,
+        phone: normPhone(a.contact.phone),
+        email: a.contact.email || '',
+        preferred_time: a.contact.when
+      },
+      consents: { legal_basis_contact: 'art. 6 ust. 1 lit. b RODO', marketing: consentText, recorded_at: now, page: location.href },
+      tracking: getTracking()
+    };
+  }
+
+  function submit(form) {
+    var btn = form.querySelector('[data-submit]');
+    var ferr = form.querySelector('[data-form-err]');
+    btn.disabled = true; btn.textContent = 'Wysyłam…'; ferr.textContent = '';
+    var payload = buildPayload(form);
+
+    backup(payload);
+
+    var done = function () {
+      track('generate_lead', {
+        event_id: payload.event_id,
+        lead_grade: payload.lead_grade,
+        lead_score: payload.lead_score,
+        segment: payload.segment,
+        service_zone: payload.service_zone,
+        // Dla enhanced conversions (GTM zahashuje po stronie tagu).
+        user_data: { phone_number: payload.contact.phone, email: payload.contact.email || undefined }
+      });
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'Lead', { content_category: payload.segment, lead_grade: payload.lead_grade }, { eventID: payload.event_id });
+      }
+      state.done = true; save();
+      render(true);
+    };
+
+    if (!C.leadEndpoint) {
+      if (window.console) console.info('[ND quiz] Tryb demo – brak leadEndpoint w config.js. Lead:', payload);
+      setTimeout(done, 400);
+      return;
+    }
+
+    var ctype = C.leadContentType || 'application/json';
+    fetch(C.leadEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': ctype },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).then(function (r) {
+      if (!r.ok && r.type !== 'opaque') throw new Error('HTTP ' + r.status);
+      markSent(payload.event_id);
+      done();
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'Spróbuj ponownie';
+      ferr.innerHTML = 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: <a href="' + esc(C.phoneHref) + '">' + esc(C.phone) + '</a>.';
+    });
+  }
+  function backup(p) {
+    try {
+      var arr = JSON.parse(localStorage.getItem('nd_leads_backup') || '[]');
+      arr.push({ sent: false, payload: p });
+      localStorage.setItem('nd_leads_backup', JSON.stringify(arr.slice(-20)));
+    } catch (e) { /* */ }
+  }
+  function markSent(id) {
+    try {
+      var arr = JSON.parse(localStorage.getItem('nd_leads_backup') || '[]');
+      arr.forEach(function (x) { if (x.payload && x.payload.event_id === id) x.sent = true; });
+      localStorage.setItem('nd_leads_backup', JSON.stringify(arr));
+    } catch (e) { /* */ }
+  }
+
+  /* ---------- API dla przycisków na stronie ---------- */
+  window.NDQuiz = {
+    start: function (situation) {
+      if (situation) {
+        if (state.done || state.outOfArea) state = fresh();
+        state.answers.situation = situation;
+        if (!state.started) { state.started = true; track('quiz_start', { segment: situation, entry: 'section_cta' }); }
+        trackStep(stepById('situation'));
+        state.stepId = 'postcode';
+      }
+      save();
+      render(true);
+    }
+  };
+
+  render(false);
+})();

@@ -1,0 +1,85 @@
+/* Niezależny Dom – logika strony: warianty nagłówka, dane z configu, CTA, przyklejony pasek. */
+(function () {
+  'use strict';
+  var C = window.ND_CONFIG || {};
+
+  /* Warianty nagłówka (message match z reklamą / słowem kluczowym) */
+  function pickVariant() {
+    var p = new URLSearchParams(location.search);
+    var vars = C.variants || {};
+    var forced = p.get('v');
+    if (forced && vars[forced]) return forced;
+    var hay = [p.get('utm_term'), p.get('utm_campaign'), p.get('utm_content'), p.get('keyword')].filter(Boolean).join(' ');
+    if (!hay) return 'default';
+    var order = ['awaria', 'daikin', 'budowa', 'modernizacja'];
+    for (var i = 0; i < order.length; i++) {
+      var v = vars[order[i]];
+      if (v && v.match && v.match.test(hay)) return order[i];
+    }
+    return 'default';
+  }
+  var key = pickVariant();
+  var variant = (C.variants || {})[key];
+  document.documentElement.setAttribute('data-variant', key);
+  if (variant && key !== 'default') {
+    document.querySelectorAll('[data-variant]').forEach(function (el) {
+      var f = el.getAttribute('data-variant');
+      if (variant[f]) el.textContent = variant[f];
+    });
+  }
+
+  /* Dane z configu */
+  document.querySelectorAll('[data-phone]').forEach(function (el) { el.textContent = C.phone; });
+  document.querySelectorAll('[data-phone-link]').forEach(function (el) {
+    el.setAttribute('href', C.phoneHref);
+    el.addEventListener('click', function () {
+      window.dataLayer = window.dataLayer || [];
+      var sec = el.closest('section[aria-labelledby], header, footer, .sticky-cta');
+      var loc = sec ? (sec.getAttribute('aria-labelledby') || sec.className.split(' ')[0]) : 'page';
+      window.dataLayer.push({ event: 'phone_click', link_location: loc });
+    });
+  });
+  if (C.company) {
+    document.querySelectorAll('[data-company-address]').forEach(function (el) { el.textContent = C.company.address; });
+    var ids = [C.company.nip && 'NIP ' + C.company.nip, C.company.krs && 'KRS ' + C.company.krs].filter(Boolean).join(' · ');
+    document.querySelectorAll('[data-company-ids]').forEach(function (el) { if (ids) el.textContent = ids; else el.remove(); });
+  }
+  document.querySelectorAll('[data-privacy-link]').forEach(function (el) { el.href = C.privacyUrl || '#'; });
+  document.querySelectorAll('[data-reviews-link]').forEach(function (el) {
+    if (C.googleReviewsUrl) el.href = C.googleReviewsUrl;
+    else { el.removeAttribute('href'); el.removeAttribute('target'); }
+  });
+  document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+  /* Przyciski otwierające quiz */
+  document.querySelectorAll('[data-start-quiz]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = b.getAttribute('data-start-quiz') || '';
+      if (window.NDQuiz) window.NDQuiz.start(s || null);
+      var q = document.getElementById('quiz');
+      if (q) {
+        var y = window.scrollY + q.getBoundingClientRect().top - 80;
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      }
+    });
+  });
+
+  /* Przyklejony pasek CTA: pokazujemy, gdy quiz jest poza ekranem i użytkownik przewinął stronę */
+  var bar = document.querySelector('[data-sticky]');
+  var quiz = document.getElementById('quiz');
+  if (bar && quiz && 'IntersectionObserver' in window) {
+    var quizVisible = true;
+    var io = new IntersectionObserver(function (entries) {
+      quizVisible = entries[0].isIntersecting;
+      update();
+    }, { threshold: 0.15 });
+    io.observe(quiz);
+    var update = function () {
+      var show = !quizVisible && window.scrollY > 300;
+      bar.hidden = !show;
+      document.body.classList.toggle('has-sticky', show);
+    };
+    window.addEventListener('scroll', update, { passive: true });
+  }
+})();
