@@ -7,7 +7,9 @@
   function pickVariant() {
     var p = new URLSearchParams(location.search);
     var vars = C.variants || {};
-    var forced = p.get('v');
+    // ?v=awaria albo #v-awaria (hash działa też tam, gdzie query string jest obcinany, np. w podglądzie)
+    var hashV = (location.hash.match(/^#v-([a-z]+)$/) || [])[1];
+    var forced = p.get('v') || hashV;
     if (forced && vars[forced]) return forced;
     var hay = [p.get('utm_term'), p.get('utm_campaign'), p.get('utm_content'), p.get('keyword')].filter(Boolean).join(' ');
     if (!hay) return 'default';
