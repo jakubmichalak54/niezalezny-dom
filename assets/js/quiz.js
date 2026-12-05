@@ -10,7 +10,7 @@
   var root = document.getElementById('quiz');
   if (!root) return;
 
-  var STORE_KEY = 'nd_quiz_v1';
+  var STORE_KEY = 'nd_quiz_v2';
   var TRACK_KEY = 'nd_tracking_v1';
 
   /* ---------- Ikony (linia 24x24) ---------- */
@@ -44,11 +44,11 @@
   var STEPS = [
     {
       id: 'situation', type: 'single',
-      title: 'Od czego zaczynamy?',
-      hint: 'Od tego zależą kolejne pytania. Przy awarii skrócimy quiz do minimum.',
+      title: 'W jakiej sytuacji szukasz pompy ciepła?',
+      hint: 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny.',
       options: [
-        { value: 'awaria', label: 'Piec się zepsuł albo zaraz padnie', sub: 'Potrzebuję ciepła szybko', icon: 'alert' },
-        { value: 'modernizacja', label: 'Chcę wymienić stary piec', sub: 'Dom już stoi', icon: 'swap' },
+        { value: 'awaria', label: 'Chcę wymienić zepsuty piec na pompę ciepła', sub: 'Potrzebuję ciepła szybko', icon: 'alert' },
+        { value: 'modernizacja', label: 'Chcę wymienić stary piec', sub: 'Dom już stoi, piec jeszcze działa', icon: 'swap' },
         { value: 'budowa', label: 'Buduję dom', sub: 'Wybieram ogrzewanie', icon: 'build' }
       ]
     },
@@ -132,7 +132,8 @@
       ]
     },
     {
-      id: 'extras', type: 'multi', when: notUrgent,
+      id: 'extras', type: 'multi',
+      when: function (a) { return notUrgent(a) && !!(C.quiz && C.quiz.askExtras); },
       title: 'Co jeszcze jest dla Ciebie ważne?',
       hint: 'Możesz zaznaczyć kilka odpowiedzi albo przejść dalej.',
       options: [
@@ -155,7 +156,7 @@
 
   /* ---------- Stan ---------- */
   var state = load() || fresh();
-  function fresh() { return { answers: {}, stepId: 'situation', zone: null, started: false, done: false, outOfArea: false }; }
+  function fresh() { return { answers: {}, stepId: 'situation', zone: null, started: false, done: false, outOfArea: false, borderNotice: false, borderAck: false, pendingEventId: null }; }
   function load() {
     try { var s = JSON.parse(sessionStorage.getItem(STORE_KEY)); return s && s.answers ? s : null; } catch (e) { return null; }
   }
@@ -198,18 +199,25 @@
 
   /* ---------- Zasięg ---------- */
   function zoneFor(code) {
-    var area = C.serviceArea || { core: [], border: [] };
-    var p = code.slice(0, 2);
-    if (area.core.indexOf(p) > -1) return 'in';
-    if (area.border.indexOf(p) > -1) return 'border';
+    var area = C.serviceArea || {};
+    var d = String(code).replace(/\D/g, '');
+    var hit = function (list) { return (list || []).some(function (pre) { return d.indexOf(pre) === 0; }); };
+    if (hit(area.in)) return 'in';
+    if (hit(area.border)) return 'border';
     return 'out';
   }
 
-  /* ---------- Ocena leada (do kalibracji po ~100 leadach) ---------- */
+  /* ---------- Ocena leada ----------
+   * Trzy osobne rzeczy:
+   *  - callback_priority:   jak szybko oddzwonić (pilny = brak ogrzewania)
+   *  - qualification_status: czy lead może być kwalifikowany (dojazd potwierdzony?)
+   *  - lead_score / lead_grade: dopasowanie do oferty (do kalibracji po ~100 rozmowach)
+   * Ostateczne "kwalifikowany" nadaje doradca po rozmowie (CRM -> import do Google/Meta).
+   */
   function score(a) {
-    if (a.situation === 'awaria') return { score: 100, grade: 'A' };
     var s = 0;
-    if (a.timing === 'asap' || a.timing === '3-6') s += 30;
+    if (a.situation === 'awaria') s += 50; // pilna wymiana pieca na pompę = termin + intencja wymiany
+    else if (a.timing === 'asap' || a.timing === '3-6') s += 30;
     else if (a.timing === '6-12') s += 10;
     else if (a.timing === 'info') s -= 10;
     if (a.situation === 'modernizacja' && ['wegiel', 'gaz', 'pellet', 'olej'].indexOf(a.heating) > -1) s += 20;
@@ -219,8 +227,10 @@
     var ex = a.extras || [];
     if (ex.indexOf('pv') > -1) s += 10;
     if (ex.indexOf('dotacja') > -1) s += 5;
-    if (state.zone === 'border') s -= 10;
     return { score: s, grade: s >= 50 ? 'A' : s >= 25 ? 'B' : 'C' };
+  }
+  function qualification() {
+    return state.zone === 'in' ? 'wstepnie_kwalifikowany' : 'do_potwierdzenia_dojazdu';
   }
 
   /* ---------- Wnioski dla klienta (bez cen i bez mocy "z metrażu") ---------- */
@@ -252,7 +262,7 @@
     if (ex.indexOf('pv') > -1) out.push({ t: 'Pompa + fotowoltaika + magazyn', d: 'Policzymy cały system pod jedną odpowiedzialność. Na magazyn energii jest PME2 (do 19 tys. zł, refundacja: najpierw płacisz).' });
     if (ex.indexOf('raty') > -1) out.push({ t: 'Rata zamiast rachunku', d: 'Przedstawimy kredyt lub leasing przez współpracującego brokera.' });
     if (ex.indexOf('cisza') > -1) out.push({ t: 'Cisza za płotem', d: 'Zaplanujemy ustawienie jednostki zewnętrznej, a pracującej pompy możesz posłuchać w naszym salonie w Poznaniu.' });
-    if (state.zone === 'border') out.push({ t: 'Granica naszego zasięgu', d: 'Twoja miejscowość może być na granicy obszaru, w którym działamy. Potwierdzimy dojazd i warunki serwisu w rozmowie.' });
+    if (state.zone === 'border') out.unshift({ t: 'Najpierw potwierdzimy dojazd', d: 'Twój adres jest na granicy obszaru, w którym montujemy i serwisujemy. Doradca zacznie rozmowę od sprawdzenia dojazdu i warunków serwisu.' });
     return out;
   }
 
@@ -262,6 +272,7 @@
   function render(focus) {
     if (state.done) return renderDone(focus);
     if (state.outOfArea) return renderOut(focus);
+    if (state.borderNotice) return renderBorder(focus);
     var step = stepById(state.stepId);
     var list = activeSteps();
     var idx = Math.max(0, list.indexOf(step));
@@ -272,13 +283,22 @@
     html += '<div class="quiz__head">';
     if (idx > 0) html += '<button type="button" class="quiz__back" data-back>' + icon('back') + '<span>Wstecz</span></button>';
     else html += '<span class="quiz__label mono">Dobór w ok. 2 minuty</span>';
-    html += '<span class="quiz__count mono">Krok ' + (idx + 1) + ' z ' + total + '</span>';
+    // Łączną liczbę kroków znamy dopiero po wyborze sytuacji (awaria 5, budowa 7, wymiana 8).
+    var known = !!a.situation;
+    html += '<span class="quiz__count mono">Krok ' + (idx + 1) + (known ? ' z ' + total : '') + '</span>';
     html += '</div>';
-    html += '<div class="quiz__bar" role="progressbar" aria-label="Postęp quizu" aria-valuemin="1" aria-valuemax="' + total + '" aria-valuenow="' + (idx + 1) + '"><span style="width:' + Math.round(((idx + 1) / total) * 100) + '%"></span></div>';
+    var pct = known ? Math.round(((idx + 1) / total) * 100) : 8;
+    html += '<div class="quiz__bar" role="progressbar" aria-label="Postęp quizu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>';
 
     html += '<div class="quiz__body">';
     html += '<h2 class="quiz__title" tabindex="-1">' + esc(val(step.title)) + '</h2>';
     if (step.hint) html += '<p class="quiz__hint">' + esc(val(step.hint)) + '</p>';
+    if (step.id === 'situation' && C.trustLine) {
+      var tl = esc(C.trustLine).replace('★', '<span class="stars" aria-hidden="true">★</span>');
+      html += C.googleReviewsUrl
+        ? '<a class="quiz__trust" href="' + esc(C.googleReviewsUrl) + '" target="_blank" rel="noopener">' + tl + '</a>'
+        : '<p class="quiz__trust">' + tl + '</p>';
+    }
 
     if (step.type === 'single' || step.type === 'multi') {
       var multi = step.type === 'multi';
@@ -323,19 +343,24 @@
     var c = a.contact || {};
     var urgent = a.situation === 'awaria';
     // Przy awarii najpierw telefon, bez podsumowania – liczy się czas.
-    var preview = urgent ? [] : insights(a).slice(0, 2);
+    var border = state.zone === 'border';
+    var preview = urgent || border ? [] : insights(a).slice(0, 2);
     var h = '';
+    if (border) {
+      h += '<div class="notice"><strong>Najpierw potwierdzimy, czy dojeżdżamy pod ten adres.</strong> Kod ' + esc(a.postcode) + ' jest na granicy naszego obszaru. Doradca zacznie rozmowę od sprawdzenia dojazdu i warunków serwisu.</div>';
+    }
     if (preview.length) {
       h += '<ul class="preview">';
       preview.forEach(function (p) { h += '<li>' + icon('check', 'qico qico--sm') + '<span><strong>' + esc(p.t) + '.</strong> ' + esc(p.d) + '</span></li>'; });
       h += '</ul>';
     }
     if (urgent) {
-      h += '<a class="btn btn--dark btn--block quiz__call" href="' + esc(C.phoneHref || 'tel:+48534614455') + '">' + icon('phone', 'ico') + ' Pilne? Zadzwoń teraz: ' + esc(C.phone) + '</a>';
+      h += '<a class="btn btn--dark btn--block quiz__call" data-phone-loc="quiz_kontakt_awaria" href="' + esc(C.phoneHref || 'tel:+48534614455') + '">' + icon('phone', 'ico') + ' Pilne? Zadzwoń teraz: ' + esc(C.phone) + '</a>';
       h += '<p class="quiz__or mono">albo zostaw numer, a oddzwonimy</p>';
     }
     h += '<form class="contact" data-contact novalidate>';
     h += field('name', 'Imię', 'text', c.name, 'given-name', 'Jak mamy się do Ciebie zwracać?');
+    if (border) h += field('city', 'Miejscowość', 'text', c.city, 'address-level2', 'Żeby sprawdzić dojazd przed rozmową.');
     h += field('phone', 'Telefon', 'tel', c.phone, 'tel', 'Oddzwonimy raz, żeby umówić dobór. Bez telemarketingu.', '+48 ');
     h += field('email', 'E-mail (opcjonalnie)', 'email', c.email, 'email', 'Wyślemy podsumowanie Twoich odpowiedzi.');
     h += '<fieldset class="when"><legend class="field__label">Kiedy najlepiej dzwonić?</legend><div class="when__row">';
@@ -377,10 +402,29 @@
     html += '<h2 class="quiz__title" tabindex="-1">Do Twojej miejscowości nie dojedziemy z taką jakością, jakiej oczekujesz</h2>';
     html += '<p class="quiz__hint">Montujemy i serwisujemy do ok. 150 km od Poznania, bo po montażu chcemy być blisko, gdy coś się stanie. Przy pompie ciepła serwis jest ważniejszy niż sam montaż.</p>';
     html += '<p class="quiz__hint">Poszukaj autoryzowanego instalatora Daikin bliżej siebie na <a class="link" href="' + esc(C.daikinUrl || 'https://www.daikin.pl/') + '" target="_blank" rel="noopener">stronie producenta</a>.</p>';
-    html += '<p class="quiz__hint">Myślisz, że to pomyłka? Zadzwoń: <a class="link" href="' + esc(C.phoneHref) + '">' + esc(C.phone) + '</a>.</p>';
+    html += '<p class="quiz__hint">Myślisz, że to pomyłka? Zadzwoń: <a class="link" data-phone-loc="quiz_poza_zasiegiem" href="' + esc(C.phoneHref) + '">' + esc(C.phone) + '</a>.</p>';
     html += '</div>';
     root.innerHTML = html;
     root.querySelector('[data-back]').addEventListener('click', function () { state.outOfArea = false; save(); render(true); });
+    if (focus) focusTitle();
+  }
+
+  function renderBorder(focus) {
+    root.setAttribute('data-step', 'border');
+    var html = '<div class="quiz__head"><button type="button" class="quiz__back" data-back>' + icon('back') + '<span>Zmień kod</span></button></div>';
+    html += '<div class="quiz__body quiz__body--center">';
+    html += '<span class="quiz__badge">' + icon('pin') + '</span>';
+    html += '<h2 class="quiz__title" tabindex="-1">Najpierw potwierdzimy, czy dojeżdżamy pod ten adres</h2>';
+    html += '<p class="quiz__hint">Kod ' + esc(state.answers.postcode) + ' jest na granicy obszaru, w którym montujemy i serwisujemy. Po montażu chcemy być blisko, gdy coś się stanie, dlatego dojazd i warunki serwisu sprawdzamy przed wyceną.</p>';
+    html += '<p class="quiz__hint">Możesz dokończyć quiz. Doradca zacznie rozmowę od potwierdzenia dojazdu.</p>';
+    html += '<button type="button" class="btn btn--primary btn--block quiz__next" data-continue>Rozumiem, dalej</button>';
+    html += '</div>';
+    root.innerHTML = html;
+    root.querySelector('[data-back]').addEventListener('click', function () { state.borderNotice = false; save(); render(true); });
+    root.querySelector('[data-continue]').addEventListener('click', function () {
+      state.borderNotice = false; state.borderAck = true; save();
+      next('postcode');
+    });
     if (focus) focusTitle();
   }
 
@@ -394,7 +438,7 @@
     html += '<span class="quiz__badge quiz__badge--ok">' + icon('check') + '</span>';
     html += '<h2 class="quiz__title" tabindex="-1">Dziękujemy' + (name ? ', ' + esc(name) : '') + '. Mamy wszystko, czego potrzebujemy.</h2>';
     html += '<p class="quiz__hint">' + esc(C.contactPromise || '') + ' Oddzwoni ' + esc(C.advisorName || 'nasz doradca') + ', który przeprowadzi Cię przez dobór.</p>';
-    if (urgent) html += '<a class="btn btn--primary btn--block" href="' + esc(C.phoneHref) + '">' + icon('phone', 'ico') + ' Zimno w domu? Zadzwoń: ' + esc(C.phone) + '</a>';
+    if (urgent) html += '<a class="btn btn--primary btn--block" data-phone-loc="quiz_podziekowanie_awaria" href="' + esc(C.phoneHref) + '">' + icon('phone', 'ico') + ' Zimno w domu? Zadzwoń: ' + esc(C.phone) + '</a>';
     if (list.length) {
       html += '<h3 class="quiz__sub mono">Co już wiemy o Twoim domu</h3><ul class="insights">';
       list.forEach(function (p) { html += '<li><strong>' + esc(p.t) + '</strong><span>' + esc(p.d) + '</span></li>'; });
@@ -429,13 +473,16 @@
     if (back) back.addEventListener('click', goBack);
 
     if (step.type === 'single') {
+      var locked = false; // jedno pytanie = jedno przejście (szybkie podwójne kliknięcie nie pomija kroku)
       root.querySelectorAll('[data-opt]').forEach(function (b) {
         b.addEventListener('click', function () {
+          if (locked) return;
+          locked = true;
           var v = b.getAttribute('data-opt');
           answer(step.id, v);
           root.querySelectorAll('[data-opt]').forEach(function (x) { x.classList.remove('is-on'); x.setAttribute('aria-checked', 'false'); });
           b.classList.add('is-on'); b.setAttribute('aria-checked', 'true');
-          setTimeout(next, reduceMotion() ? 0 : 180);
+          setTimeout(function () { next(step.id); }, reduceMotion() ? 0 : 180);
         });
       });
     }
@@ -456,7 +503,7 @@
       });
       btnNext.addEventListener('click', function () {
         if (!state.answers[step.id]) state.answers[step.id] = [];
-        trackStep(step); next();
+        trackStep(step); next(step.id);
       });
     }
 
@@ -479,16 +526,24 @@
           input.focus();
           return;
         }
+        if (state.answers.postcode !== v) state.borderAck = false;
         state.answers.postcode = v;
         state.zone = zoneFor(v);
         save();
         if (state.zone === 'out') {
           state.outOfArea = true; save();
-          track('quiz_out_of_area', { postcode_prefix: v.slice(0, 2) });
+          track('quiz_out_of_area', { postcode_prefix: v.slice(0, 3) });
           render(true);
           return;
         }
-        trackStep(step); next();
+        trackStep(step);
+        if (state.zone === 'border' && !state.borderAck) {
+          state.borderNotice = true; save();
+          track('quiz_border_area', { postcode_prefix: v.slice(0, 3) });
+          render(true);
+          return;
+        }
+        next(step.id);
       });
     }
 
@@ -504,9 +559,10 @@
   function trackStep(step) {
     var list = activeSteps();
     var a = state.answers[step.id];
-    track('quiz_step', { step_id: step.id, step_index: list.indexOf(step) + 1, step_answer: Array.isArray(a) ? a.join(',') : (step.id === 'postcode' ? (a || '').slice(0, 2) : a) });
+    track('quiz_step', { step_id: step.id, step_index: list.indexOf(step) + 1, step_answer: Array.isArray(a) ? a.join(',') : (step.id === 'postcode' ? (a || '').slice(0, 3) : a) });
   }
-  function next() {
+  function next(fromId) {
+    if (fromId && fromId !== state.stepId) return; // przejście z tego kroku już się odbyło
     var list = activeSteps();
     var i = list.indexOf(stepById(state.stepId));
     if (i < list.length - 1) { state.stepId = list[i + 1].id; save(); render(true); }
@@ -521,6 +577,7 @@
   var V = {
     name: function (v) { return v.trim().length >= 2 ? '' : 'Podaj imię.'; },
     phone: function (v) { return normPhone(v) ? '' : 'Podaj numer telefonu (9 cyfr).'; },
+    city: function (v) { return v.trim().length >= 2 ? '' : 'Podaj miejscowość, żebyśmy mogli sprawdzić dojazd.'; },
     email: function (v) { return !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Sprawdź adres e-mail.'; }
   };
   function normPhone(v) {
@@ -541,6 +598,7 @@
   function bindContact() {
     var form = root.querySelector('[data-contact]');
     var fields = ['name', 'phone', 'email'];
+    if (form.elements.city) fields.splice(1, 0, 'city');
     fields.forEach(function (n) {
       var el = form.elements[n];
       el.addEventListener('blur', function () { showErr(el, V[n](el.value)); persist(form); });
@@ -566,6 +624,11 @@
       });
       if (firstBad) { firstBad.focus(); return; }
       persist(form);
+      // Wysyłka wymaga sprawdzonej lokalizacji – bez kodu w zasięgu wracamy do pytania o kod.
+      if (!state.answers.postcode || (state.zone !== 'in' && state.zone !== 'border')) {
+        state.stepId = 'postcode'; save(); render(true);
+        return;
+      }
       submit(form);
     });
   }
@@ -579,6 +642,7 @@
       name: form.elements.name.value.trim(),
       phone: form.elements.phone.value.trim(),
       email: form.elements.email.value.trim(),
+      city: form.elements.city ? form.elements.city.value.trim() : '',
       when: (form.querySelector('input[name="when"]:checked') || {}).value || 'obojetnie'
     };
     save();
@@ -606,14 +670,19 @@
       var el = form.elements[n];
       consentText[n] = { granted: !!el.checked, text: el.parentNode.textContent.trim() };
     });
+    // Ten sam event_id przy ponownej próbie wysyłki – bez duplikatów w CRM i w reklamach.
+    if (!state.pendingEventId) { state.pendingEventId = uuid(); save(); }
     return {
-      event_id: uuid(),
+      event_id: state.pendingEventId,
       created_at: now,
       source: 'lp-pompy-ciepla-quiz',
       segment: a.situation,
+      callback_priority: a.situation === 'awaria' ? 'pilny' : 'standard',
+      qualification_status: qualification(),
       lead_score: sc.score,
       lead_grade: sc.grade,
       postcode: a.postcode,
+      city: a.contact.city || '',
       service_zone: state.zone,
       answers: readable,
       answers_raw: Object.assign({}, a, { contact: undefined }),
@@ -634,27 +703,39 @@
     btn.disabled = true; btn.textContent = 'Wysyłam…'; ferr.textContent = '';
     var payload = buildPayload(form);
 
-    backup(payload);
-
+    // Podziękowanie i zdarzenia dopiero po potwierdzonym przyjęciu danych.
     var done = function () {
-      track('generate_lead', {
+      var common = {
         event_id: payload.event_id,
         lead_grade: payload.lead_grade,
         lead_score: payload.lead_score,
         segment: payload.segment,
-        service_zone: payload.service_zone,
-        // Dla enhanced conversions (GTM zahashuje po stronie tagu).
-        user_data: { phone_number: payload.contact.phone, email: payload.contact.email || undefined }
-      });
-      if (typeof window.fbq === 'function') {
-        window.fbq('track', 'Lead', { content_category: payload.segment, lead_grade: payload.lead_grade }, { eventID: payload.event_id });
+        callback_priority: payload.callback_priority,
+        service_zone: payload.service_zone
+      };
+      if (payload.service_zone === 'in') {
+        // Konwersja do reklam tylko dla adresów w zasięgu.
+        common.user_data = { phone_number: payload.contact.phone, email: payload.contact.email || undefined }; // enhanced conversions
+        track('generate_lead', common);
+        if (typeof window.fbq === 'function') {
+          window.fbq('track', 'Lead', { content_category: payload.segment, lead_grade: payload.lead_grade }, { eventID: payload.event_id });
+        }
+      } else {
+        // Strefa graniczna: czeka na potwierdzenie dojazdu przez doradcę, nie liczy się jako konwersja.
+        track('lead_area_unconfirmed', common);
       }
-      state.done = true; save();
+      state.done = true;
+      state.pendingEventId = null;
+      // Po wysłaniu nie trzymamy telefonu i e-maila w pamięci przeglądarki.
+      state.answers.contact = { name: payload.contact.name };
+      save();
       render(true);
     };
 
     if (!C.leadEndpoint) {
+      // Tryb demo (prototyp): lead w konsoli i w localStorage. W produkcji (z endpointem) brak trwałej kopii.
       if (window.console) console.info('[ND quiz] Tryb demo – brak leadEndpoint w config.js. Lead:', payload);
+      demoBackup(payload);
       setTimeout(done, 400);
       return;
     }
@@ -666,26 +747,19 @@
       body: JSON.stringify(payload),
       keepalive: true
     }).then(function (r) {
-      if (!r.ok && r.type !== 'opaque') throw new Error('HTTP ' + r.status);
-      markSent(payload.event_id);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
       done();
     }).catch(function () {
       btn.disabled = false; btn.textContent = 'Spróbuj ponownie';
-      ferr.innerHTML = 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: <a href="' + esc(C.phoneHref) + '">' + esc(C.phone) + '</a>.';
+      ferr.innerHTML = 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: <a data-phone-loc="quiz_blad_wysylki" href="' + esc(C.phoneHref) + '">' + esc(C.phone) + '</a>.';
+      track('lead_submit_error', { event_id: payload.event_id });
     });
   }
-  function backup(p) {
+  function demoBackup(p) {
     try {
-      var arr = JSON.parse(localStorage.getItem('nd_leads_backup') || '[]');
-      arr.push({ sent: false, payload: p });
-      localStorage.setItem('nd_leads_backup', JSON.stringify(arr.slice(-20)));
-    } catch (e) { /* */ }
-  }
-  function markSent(id) {
-    try {
-      var arr = JSON.parse(localStorage.getItem('nd_leads_backup') || '[]');
-      arr.forEach(function (x) { if (x.payload && x.payload.event_id === id) x.sent = true; });
-      localStorage.setItem('nd_leads_backup', JSON.stringify(arr));
+      var arr = JSON.parse(localStorage.getItem('nd_leads_demo') || '[]');
+      arr.push(p);
+      localStorage.setItem('nd_leads_demo', JSON.stringify(arr.slice(-5)));
     } catch (e) { /* */ }
   }
 
@@ -693,7 +767,7 @@
   window.NDQuiz = {
     start: function (situation) {
       if (situation) {
-        if (state.done || state.outOfArea) state = fresh();
+        if (state.done || state.outOfArea || state.borderNotice) state = fresh();
         state.answers.situation = situation;
         if (!state.started) { state.started = true; track('quiz_start', { segment: situation, entry: 'section_cta' }); }
         trackStep(stepById('situation'));

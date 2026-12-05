@@ -149,6 +149,10 @@ button { font: inherit; color: inherit; }
 .quiz__bar span { display: block; height: 100%; background: var(--lime-deep); border-radius: 99px; transition: width .3s ease; }
 .quiz__title { font-size: 1.55rem; font-weight: 800; outline: none; }
 .quiz__hint { color: var(--muted); font-size: .95rem; margin-top: 8px; line-height: 1.5; }
+.quiz__trust { display: block; margin-top: 10px; font-size: .88rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+a.quiz__trust:hover { text-decoration: underline; }
+.quiz__trust .stars { margin: 0 1px; letter-spacing: 0; }
+.notice { margin: 16px 0 4px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--lime-soft); border-left: 3px solid var(--ink); font-size: .92rem; line-height: 1.45; }
 .quiz__foot { margin-top: 16px; font-size: .85rem; color: var(--muted); text-align: center; }
 .quiz__sub { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 24px 0 10px; font-weight: 500; }
 .quiz__noscript { padding: 20px; }
@@ -431,18 +435,24 @@ a.rating[href]:hover { border-color: var(--ink); }
   .brand__name { font-size: 1rem; }
   .topbar .btn--sm span { display: none; }
   .topbar .btn--sm { width: 44px; padding: 0; }
-  .hero { padding-top: 76px; }
-  .hero__title { font-size: 1.85rem; }
+  .hero { padding-top: 72px; }
+  .hero__quiz { margin-top: 18px; }
+  .quiz__head { min-height: 24px; }
+  .hero__title { font-size: 1.7rem; }
   .hero__title .hl { font-size: .82em; }
-  .hero__copy .eyebrow { font-size: 11px; letter-spacing: .1em; margin-bottom: 12px; }
+  .hero__copy .eyebrow { display: none; } /* na telefonie każdy wiersz nad quizem kosztuje */
   .hero__lead { font-size: 1.02rem; }
   .proof { margin-top: 28px; }
   .proof__num { font-size: 1.3rem; }
   .quiz { padding: 20px 16px; border-radius: 20px; min-height: 0; }
   .quiz__title { font-size: 1.35rem; }
-  .quiz[data-step="situation"] .quiz__hint { display: none; }
+  .quiz[data-step="situation"] .quiz__hint { font-size: .88rem; margin-top: 6px; }
+  .quiz[data-step="situation"] .quiz__foot { display: none; }
+  .quiz[data-step="situation"] .tiles { margin-top: 14px; gap: 8px; }
   .quiz__bar { margin: 10px 0 16px; }
-  .tiles--1 .tile { min-height: 64px; padding: 12px 14px; }
+  .tiles--1 .tile { min-height: 58px; padding: 10px 12px; gap: 12px; }
+  .tiles--1 .tile__label { font-size: .96rem; }
+  .tiles--1 .tile__sub { font-size: .82rem; }
   .tile__ico { width: 40px; height: 40px; }
   .tiles--2.tiles--icons .tile { flex-direction: row; align-items: center; }
   .tiles--2.tiles--icons .tile__ico { width: 36px; height: 36px; }
@@ -458,6 +468,24 @@ a.rating[href]:hover { border-color: var(--ink); }
   .facts div { grid-template-columns: 1fr; gap: 4px; }
   .footer__inner { grid-template-columns: 1fr; }
   .final__cta .btn { width: 100%; }
+}
+
+/* Małe telefony (np. 360 × 640): pierwsze pytanie z trzema odpowiedziami ma się zmieścić na pierwszym ekranie. */
+@media (max-width: 400px) {
+  .hero { padding-top: 66px; }
+  .hero__title { font-size: 1.55rem; }
+  .hero__title .hl { font-size: .8em; margin-top: .2em; }
+  .hero__quiz { margin-top: 14px; }
+  .quiz { padding: 14px 14px 16px; }
+  .quiz__bar { margin: 8px 0 12px; }
+  .quiz__title { font-size: 1.2rem; }
+  .quiz[data-step="situation"] .quiz__hint { font-size: .84rem; line-height: 1.4; }
+  .quiz__trust { font-size: .82rem; margin-top: 6px; }
+  .quiz[data-step="situation"] .tiles { margin-top: 10px; gap: 6px; }
+  .tiles--1 .tile { min-height: 52px; padding: 8px 10px; }
+  .tiles--1 .tile__ico { width: 34px; height: 34px; }
+  .tiles--1 .tile__ico .qico { width: 20px; height: 20px; }
+  .tiles--1 .tile__label { font-size: .92rem; line-height: 1.25; }
 }
 
 @media (prefers-reduced-motion: reduce) {

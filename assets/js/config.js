@@ -23,6 +23,22 @@ window.ND_CONFIG = {
   // 'application/json' – standard. 'text/plain' – omija preflight CORS (np. Google Apps Script).
   leadContentType: 'application/json',
 
+  // TODO: status partnerski Daikin – wpisać brzmienie, które firma ma na piśmie.
+  // Brief: "Autoryzowany Serwis Daikin". Lokalizator Daikin: "Certyfikowany instalator oraz dystrybutor produktów Daikin".
+  // Tekst trafia w każde miejsce strony oznaczone data-daikin-status i w {status} w wariantach nagłówka.
+  daikinStatus: 'Autoryzowany Serwis Daikin',
+  // Wpis firmy w lokalizatorze producenta – dowód statusu i adresu salonu.
+  daikinLocatorUrl: 'https://www.daikin.pl/pl_pl/Znajdz-dystrybutora-Daikin/594010.html',
+
+  // Krótki dowód zaufania przy pierwszym pytaniu quizu (sprawdzić liczby w dniu publikacji).
+  trustLine: '4,9★ ze 142 opinii Google · własna ekipa od 2019 r.',
+
+  quiz: {
+    // Pytanie "Co jeszcze jest ważne?" (dotacja, raty, PV, cisza). Domyślnie wyłączone –
+    // te tematy doradca porusza w rozmowie. Włączyć do testu A/B długiej ścieżki.
+    askExtras: false
+  },
+
   privacyUrl: 'https://niezaleznydom.pl/polityka-prywatnosci/', // TODO: sprawdzić adres
   googleReviewsUrl: '', // TODO: link do wizytówki Google z opiniami
   daikinUrl: 'https://www.daikin.pl/',
@@ -33,14 +49,31 @@ window.ND_CONFIG = {
   // TODO: wpisać realny czas, np. "Oddzwonimy w ciągu 1 dnia roboczego."
   contactPromise: 'Oddzwonimy w godzinach pracy biura, żeby umówić dobór.',
 
-  // Filtr zasięgu po 2 pierwszych cyfrach kodu pocztowego.
-  // core   – Wielkopolska, w zasięgu
-  // border – ok. 100–160 km od Poznania: przyjmujemy lead, zasięg potwierdza doradca
-  // reszta – ekran "poza zasięgiem", lead nie jest liczony jako konwersja
-  // TODO: docelowo zastąpić tabelą kodów 3-cyfrowych lub odległością drogową.
+  // Filtr zasięgu po początku kodu pocztowego (2 lub 3 cyfry, dopasowanie od lewej).
+  // in     – w zasięgu montażu i serwisu (Wielkopolska + najbliższe okolice, do ok. 120 km w linii prostej)
+  // border – strefa graniczna (ok. 120–150 km): przed telefonem komunikat "najpierw potwierdzimy dojazd",
+  //          lead NIE jest liczony jako konwersja w reklamach, dopóki doradca nie potwierdzi dojazdu
+  // reszta – ekran "poza zasięgiem", bez prośby o telefon
+  // TODO: listy to przybliżenie – uzgodnić z ekipą montażową (najlepiej pełne kody lub lista miejscowości).
   serviceArea: {
-    core: ['60', '61', '62', '63', '64'],
-    border: ['56', '65', '66', '67', '77', '78', '85', '86', '87', '88', '89', '98']
+    in: [
+      '60', '61', '62', '63', '64',      // Wielkopolska
+      '85', '860',                        // Bydgoszcz, Koronowo, Solec Kujawski
+      '881', '883', '884',                // Inowrocław, Mogilno, Żnin
+      '891', '893',                       // Nakło, Wyrzysk
+      '774', '786',                       // Złotów, Wałcz
+      '662', '663',                       // Świebodzin, Międzyrzecz
+      '672', '674',                       // Głogów, Wschowa
+      '562', '563'                        // Góra, Milicz
+    ],
+    border: [
+      '65', '660', '661', '664', '665', '666', // Zielona Góra, Sulechów, Gorzów, Strzelce Kraj., Krosno Odrz.
+      '671', '591', '593',                // Nowa Sól, Polkowice, Lubin
+      '561', '564', '565', '551',         // Wołów, Oleśnica, Syców, Trzebnica
+      '871', '877', '878', '882',         // Toruń, Aleksandrów Kuj., Włocławek, Radziejów
+      '861', '894',                       // Świecie, Sępólno Kraj.
+      '982', '984'                        // Sieradz, Wieruszów
+    ]
   },
 
   // Warianty nagłówka (message match). Wybór: ?v=awaria|modernizacja|budowa|daikin
@@ -50,7 +83,7 @@ window.ND_CONFIG = {
       eyebrow: 'Pompy ciepła Daikin · Poznań i do 150 km',
       h1: 'Pompa ciepła policzona dla Twojego domu.',
       h1Accent: 'I ktoś, kto zostanie z Tobą po montażu.',
-      lead: 'Moc dobieramy z obliczeń strat ciepła, a nie z metrażu. Montujemy własną ekipą, a po montażu serwisujemy jako Autoryzowany Serwis Daikin, z magazynem części w Poznaniu.'
+      lead: 'Moc dobieramy z obliczeń strat ciepła, a nie z metrażu. Montujemy własną ekipą, a po montażu serwisujemy jako {status}, z magazynem części w Poznaniu.'
     },
     awaria: {
       match: /awari|zepsu|pad[lł]|nie dzia|pilna|pilnie/i,
@@ -71,13 +104,13 @@ window.ND_CONFIG = {
       eyebrow: 'Pompa ciepła do nowego domu · Poznań',
       h1: 'Pompa ciepła do nowego domu, dobrana z projektu, nie z katalogu.',
       h1Accent: 'Raz, a dobrze.',
-      lead: 'Liczymy straty ciepła na podstawie projektu, koordynujemy montaż z etapami budowy i zostajemy z Tobą na lata jako Autoryzowany Serwis Daikin.'
+      lead: 'Liczymy straty ciepła na podstawie projektu, koordynujemy montaż z etapami budowy i zostajemy z Tobą na lata jako {status}.'
     },
     daikin: {
       match: /daikin|altherma/i,
       eyebrow: 'Daikin Altherma · Poznań i Wielkopolska',
       h1: 'Pompy ciepła Daikin Altherma z montażem i serwisem.',
-      h1Accent: 'Autoryzowany Serwis Daikin z magazynem części w Poznaniu.',
+      h1Accent: '{status} z magazynem części w Poznaniu.',
       lead: 'Montujemy wyłącznie Daikin. Dobieramy model z obliczeń strat ciepła, montujemy własną ekipą i serwisujemy po montażu, bez szukania, kto za co odpowiada.'
     }
   }

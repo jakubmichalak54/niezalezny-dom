@@ -20,25 +20,43 @@
     }
     return 'default';
   }
+  var status = C.daikinStatus || 'Autoryzowany Serwis Daikin';
+  var fill = function (t) { return String(t).replace(/\{status\}/g, status); };
   var key = pickVariant();
   var variant = (C.variants || {})[key];
   document.documentElement.setAttribute('data-variant', key);
-  if (variant && key !== 'default') {
+  if (variant) {
     document.querySelectorAll('[data-variant]').forEach(function (el) {
       var f = el.getAttribute('data-variant');
-      if (variant[f]) el.textContent = variant[f];
+      if (variant[f]) el.textContent = fill(variant[f]);
     });
   }
+  document.querySelectorAll('[data-daikin-status]').forEach(function (el) { el.textContent = status; });
+  document.querySelectorAll('[data-daikin-locator]').forEach(function (el) {
+    if (C.daikinLocatorUrl) el.href = C.daikinLocatorUrl; else el.remove();
+  });
 
   /* Dane z configu */
   document.querySelectorAll('[data-phone]').forEach(function (el) { el.textContent = C.phone; });
-  document.querySelectorAll('[data-phone-link]').forEach(function (el) {
-    el.setAttribute('href', C.phoneHref);
-    el.addEventListener('click', function () {
-      window.dataLayer = window.dataLayer || [];
-      var sec = el.closest('section[aria-labelledby], header, footer, .sticky-cta');
-      var loc = sec ? (sec.getAttribute('aria-labelledby') || sec.className.split(' ')[0]) : 'page';
-      window.dataLayer.push({ event: 'phone_click', link_location: loc });
+  document.querySelectorAll('[data-phone-link]').forEach(function (el) { el.setAttribute('href', C.phoneHref); });
+
+  // Pomiar kliknięć w KAŻDY link tel: – także te generowane przez quiz (delegacja na dokumencie).
+  // Przy awarii telefon jest pełnoprawnym kanałem pozyskania klienta.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+    if (!a) return;
+    var loc = a.getAttribute('data-phone-loc');
+    if (!loc) {
+      var sec = a.closest('section[aria-labelledby], header, footer, .sticky-cta');
+      loc = sec ? (sec.getAttribute('aria-labelledby') || sec.className.split(' ')[0]) : 'page';
+    }
+    var quiz = document.getElementById('quiz');
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'phone_click',
+      link_location: loc,
+      quiz_step: quiz ? quiz.getAttribute('data-step') || '' : '',
+      variant: key
     });
   });
   if (C.company) {
