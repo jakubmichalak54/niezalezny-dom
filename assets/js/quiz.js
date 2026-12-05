@@ -60,7 +60,7 @@
       ]
     },
     {
-      id: 'postcode', type: 'postcode',
+      id: 'postcode', type: 'postcode', when: askPostcode,
       title: function (a) { return a.situation === 'budowa' ? 'Jaki jest kod pocztowy miejsca budowy?' : 'Gdzie jest dom?'; },
       hint: function (a) {
         return a.situation === 'budowa'
@@ -192,6 +192,9 @@
 
   function val(x) { return typeof x === 'function' ? x(state.answers) : x; }
   function stepById(id) { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === id) return STEPS[i]; return STEPS[0]; }
+  // Pytanie o kod pocztowy można wyłączyć (quiz.askPostcode: false) – np. do porównania 1:1 ze starym LP.
+  // Wtedy nie ma filtra zasięgu: każdy lead jest konwersją, a dojazd sprawdza doradca w rozmowie.
+  function askPostcode() { return !(C.quiz && C.quiz.askPostcode === false); }
   function activeSteps() { return STEPS.filter(function (s) { return !s.when || s.when(state.answers); }); }
 
   /* ---------- Śledzenie ---------- */
@@ -270,7 +273,7 @@
     return { score: s, grade: s >= 50 ? 'A' : s >= 25 ? 'B' : 'C' };
   }
   function qualification() {
-    return state.zone === 'in' ? 'wstepnie_kwalifikowany' : 'do_potwierdzenia_dojazdu';
+    return askPostcode() && state.zone === 'in' ? 'wstepnie_kwalifikowany' : 'do_potwierdzenia_dojazdu';
   }
 
   /* ---------- Wnioski dla klienta (bez cen i bez mocy "z metrażu") ---------- */
@@ -344,7 +347,7 @@
     html += '<div class="quiz__head">';
     if (idx > 0) html += '<button type="button" class="quiz__back" data-back>' + icon('back') + '<span>Wstecz</span></button>';
     else html += '<span class="quiz__label mono">Dobór w ok. 2 minuty</span>';
-    // Łączną liczbę kroków znamy dopiero po wyborze sytuacji (awaria 5, budowa 7, wymiana 8).
+    // Łączną liczbę kroków znamy dopiero po wyborze sytuacji (z kodem pocztowym: awaria 5, budowa 7, wymiana 8; bez niego o jeden mniej).
     var known = !!a.situation;
     html += '<span class="quiz__count mono">Krok ' + (idx + 1) + (known ? ' z ' + total : '') + '</span>';
     html += '</div>';
@@ -693,7 +696,7 @@
       if (firstBad) { firstBad.focus(); return; }
       persist(form);
       // Wysyłka wymaga sprawdzonej lokalizacji – bez kodu w zasięgu wracamy do pytania o kod.
-      if (!state.answers.postcode || (state.zone !== 'in' && state.zone !== 'border')) {
+      if (askPostcode() && (!state.answers.postcode || (state.zone !== 'in' && state.zone !== 'border'))) {
         state.stepId = 'postcode'; save(); render(true);
         return;
       }
@@ -750,9 +753,9 @@
       lead_score: sc.score,
       lead_grade: sc.grade,
       score_version: SCORE_VERSION,
-      postcode: a.postcode,
+      postcode: a.postcode || '',
       city: a.contact.city || '',
-      service_zone: state.zone,
+      service_zone: askPostcode() ? state.zone : 'nie_pytano',
       answers: readable,
       answers_raw: Object.assign({}, a, { contact: undefined }),
       contact: {
@@ -782,8 +785,8 @@
         callback_priority: payload.callback_priority,
         service_zone: payload.service_zone
       };
-      if (payload.service_zone === 'in') {
-        // Konwersja do reklam tylko dla adresów w zasięgu.
+      if (payload.service_zone === 'in' || payload.service_zone === 'nie_pytano') {
+        // Konwersja do reklam tylko dla adresów w zasięgu (albo dla każdego leada, gdy nie pytamy o kod).
         common.user_data = { phone_number: payload.contact.phone, email: payload.contact.email || undefined }; // enhanced conversions
         track('generate_lead', common);
         if (typeof window.fbq === 'function') {
@@ -840,7 +843,7 @@
         state.answers.situation = situation;
         if (!state.started) { state.started = true; track('quiz_start', { segment: situation, entry: 'section_cta' }); }
         trackStep(stepById('situation'));
-        state.stepId = 'postcode';
+        state.stepId = activeSteps()[1].id;
       }
       save();
       render(true);

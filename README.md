@@ -48,7 +48,7 @@ Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby n
 | Krok | Budowa | Wymiana pieca | Awaria (wymiana zepsutego pieca) |
 |---|---|---|---|
 | Sytuacja | ✓ | ✓ | ✓ |
-| Kod pocztowy (filtr zasięgu) | ✓ „miejsca budowy” | ✓ | ✓ |
+| Kod pocztowy (filtr zasięgu, `quiz.askPostcode`, teraz wyłączony) | ✓ „miejsca budowy” | ✓ | ✓ |
 | Czym ogrzewasz dziś | – | ✓ | ✓ |
 | Etap budowy (projekt / SSO / SSZ / wykończenie) | ✓ | – | – |
 | Metraż | ✓ „według projektu” | ✓ | ✓ |
@@ -58,7 +58,7 @@ Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby n
 | Termin | – | ✓ | – |
 | Co jeszcze ważne (PV, raty, cisza) | tylko gdy `quiz.askExtras: true` | tylko gdy `quiz.askExtras: true` | – |
 | Kontakt | ✓ | ✓ | ✓ (najpierw przycisk „Zadzwoń teraz”) |
-| **Razem** | **7** | **8** | **5** |
+| **Razem** (bez kodu pocztowego) | **7** (6) | **8** (7) | **5** (4) |
 
 Pierwsze pytanie: **„W jakiej sytuacji szukasz pompy ciepła?”**. Kolejność odpowiedzi i zapowiedź kontaktu pod pytaniem zależą od wariantu (`order`, `quizHint`). Pod pytaniem jest krótki dowód zaufania (`trustLine`, link z `googleReviewsUrl`). Licznik pokazuje łączną liczbę kroków dopiero po wyborze sytuacji.
 
@@ -72,6 +72,8 @@ Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy,
 - **Jedno przejście na pytanie:** szybkie podwójne kliknięcie nie pomija kroku. Wysłanie formularza wymaga sprawdzonego kodu pocztowego.
 
 ### Zasięg (`serviceArea` w `config.js`)
+
+> **Teraz wyłączone** (`quiz.askPostcode: false`) na czas porównania 1:1 ze starym landingiem w tych samych reklamach. Quiz nie pyta o kod, każdy wysłany formularz wysyła `generate_lead` (i `Lead` do Mety), w payloadzie `service_zone: "nie_pytano"` i `qualification_status: "do_potwierdzenia_dojazdu"`. Doradca pyta o miejscowość w rozmowie. Strona nadal mówi o zasięgu „do ok. 150 km od Poznania” (nagłówek, mapa). Kroki: budowa 6, wymiana 7, awaria 4. Po teście ustaw `askPostcode: true`, żeby wrócił filtr opisany niżej.
 
 Dopasowanie po początku kodu pocztowego (2 lub 3 cyfry):
 

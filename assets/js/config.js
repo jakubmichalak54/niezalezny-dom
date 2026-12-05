@@ -34,6 +34,9 @@ window.ND_CONFIG = {
   trustLine: '4,9★ ze 142 opinii Google · własna ekipa od 2019 r.',
 
   quiz: {
+    // Pytanie o kod pocztowy i filtr zasięgu. WYŁĄCZONE na czas porównania 1:1 ze starym landingiem
+    // (każdy wysłany formularz = konwersja, dojazd sprawdza doradca). Po teście: true.
+    askPostcode: false,
     // Pytanie "Co jeszcze jest ważne?" (dotacja, raty, PV, cisza). Domyślnie wyłączone –
     // te tematy doradca porusza w rozmowie. Włączyć do testu A/B długiej ścieżki.
     askExtras: false
