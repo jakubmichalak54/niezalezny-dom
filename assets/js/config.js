@@ -110,7 +110,7 @@ window.ND_CONFIG = {
       eyebrow: 'Wymiana pieca na pompę ciepła · Wielkopolska',
       h1: 'Wymiana pieca na pompę ciepła.',
       h1Accent: 'Także w starszym domu z grzejnikami.',
-      lead: 'Najpierw liczymy zapotrzebowanie domu na ciepło i sprawdzamy Twoje grzejniki. Powiemy wprost, czy pompa się u Ciebie opłaci, i poprowadzimy dotację od A do Z.',
+      lead: 'Liczymy zapotrzebowanie domu na ciepło i sprawdzamy Twoje grzejniki. Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną. Wniosek o dotację przygotujemy za Ciebie.',
       order: ['modernizacja', 'awaria', 'budowa'],
       quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny.'
     },
@@ -118,7 +118,7 @@ window.ND_CONFIG = {
       match: /awari|zepsu|pad[lł]|nie dzia|pilna|pilnie/i,
       eyebrow: 'Pilna wymiana pieca · Poznań i Wielkopolska',
       h1: 'Piec padł? Wymiana na pompę ciepła od 9 dni.',
-      h1Accent: 'Dzwonisz i odbiera człowiek, nie call center.',
+      h1Accent: 'Dzwonisz prosto do nas, do Poznania.',
       lead: 'Przy awarii skracamy wszystko do minimum: krótki quiz albo od razu telefon. Własne ekipy, części Daikin na miejscu w Poznaniu.',
       order: ['awaria', 'modernizacja', 'budowa'],
       quizHint: 'Kilka pytań i oddzwonimy. Jeśli w domu jest już zimno, zadzwoń od razu.',
@@ -129,7 +129,7 @@ window.ND_CONFIG = {
       eyebrow: 'Daikin Altherma · Poznań i okolice do ok. 150 km',
       h1: 'Pompy ciepła Daikin Altherma z montażem i serwisem.',
       h1Accent: '{status} z magazynem części w Poznaniu.',
-      lead: 'Montujemy wyłącznie Daikin. Dobieramy model z obliczeń zapotrzebowania na ciepło, montujemy własną ekipą i serwisujemy po montażu, bez szukania, kto za co odpowiada.',
+      lead: 'Montujemy wyłącznie Daikin. Model dobieramy z obliczeń zapotrzebowania na ciepło, montujemy własną ekipą i sami serwisujemy.',
       order: ['budowa', 'modernizacja', 'awaria'],
       quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, czego potrzebujemy do wyceny.'
     }

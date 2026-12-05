@@ -10,7 +10,7 @@ Zamiast klasycznego formularza jest **quiz kwalifikujący**: sortuje leady wedł
 Strona jest w pełni statyczna (HTML + CSS + JS, bez kroku budowania). Można ją wrzucić na dowolny hosting (Vercel, Netlify, serwer z WordPressem jako podkatalog, GitHub Pages).
 
 ```
-index.html              – treść strony (sekcje 1–10)
+index.html              – treść strony (sekcje 1–9)
 assets/css/styles.css   – style (paleta i fonty wg identyfikacji niezaleznydom.pl)
 assets/js/config.js     – KONFIGURACJA: telefon, endpoint leadów, warianty nagłówka, zasięg
 assets/js/quiz.js       – quiz: pytania, filtr zasięgu, ocena leada, wysyłka, zdarzenia
@@ -31,15 +31,16 @@ Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontak
 | # | Sekcja | Po co |
 |---|---|---|
 | 1 | Hero + pierwsze pytanie quizu | „Budujesz dom? Dobierzemy pompę ciepła do Twojego projektu.” Wejście w quiz bez przewijania (także 360×640) |
-| 2 | Trzy ścieżki + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
-| 3 | Igor | „Za doborem stoi inżynier, nie katalog.” Rola: właściciel, projektowanie i wykonawstwo instalacji |
-| 4 | Jak dobieramy | OZC: w nowym domu z projektu, w istniejącym z oględzin |
-| 5 | Obawy → odpowiedzi | Najpierw obawy inwestora (termin, koordynacja z ekipami, podłogówka), potem modernizacja |
-| 6 | Opinie | Najpierw opinia o doborze. Miejsce na realizację nowego domu (szablon w komentarzu HTML) |
-| 7 | Po montażu | Serwis Daikin, magazyn części, 24 h z zastrzeżeniem obszaru, historia z Wigilii |
-| 8 | Dotacje | Moje Ciepło pierwsze (wniosek po uruchomieniu pompy), potem Czyste Powietrze i PME2 |
-| 9 | FAQ | Najpierw: kiedy się odezwać z projektem, co przygotować do wyceny, co uzgodnić przed wylewkami. Pytanie o awarię na końcu |
-| 10 | Finał + mapa zasięgu | „Na jakim etapie jest Twój dom?” i przycisk „Zacznij dobór do nowego domu” |
+| 2 | „Z czym przychodzisz?” + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
+| 3 | Igor | „Pompy dobiera u nas Igor Kotwicki, inżynier instalacji.” Kontrakty, uprawnienia, imiona zespołu z opinii |
+| 4 | Jak liczymy moc pompy | OZC: w nowym domu z projektu, w istniejącym z oględzin. 3–6 tys. zł, opinia klienta, który nie kupił |
+| 5 | Opinie z Google | Pełne cytaty, bez dopisanych nagłówków. Miejsce na realizację nowego domu (szablon w komentarzu HTML) |
+| 6 | Serwis po montażu | Historia z Wigilii, serwis Daikin, magazyn części, 24 h z zastrzeżeniem obszaru, jeden numer |
+| 7 | Dotacje i finansowanie | Moje Ciepło pierwsze (wniosek po uruchomieniu pompy), potem Czyste Powietrze i PME2 |
+| 8 | FAQ | Najpierw pytania inwestora. Obawy z briefu (za duża pompa, kto montuje, mróz, dotacja) są tu jako zwykłe pytania |
+| 9 | Finał + mapa zasięgu | „Masz projekt albo budowa już ruszyła?” i przycisk „Zacznij dobór do nowego domu” |
+
+**Styl tekstu** (żeby strona nie brzmiała jak szablon): bez etykiet nad nagłówkami, bez dwukolorowych puent (limonkowy akcent tylko w hero), bez konstrukcji „X, nie Y” i zapewnień o własnej szczerości, każdy dowód (4,9★/142, od 2019, status Daikin) w 1–2 miejscach. Opinie cytujemy w całości, bez dopisanych nagłówków. JetBrains Mono tylko w quizie, w pasku górnym i na mapie.
 
 Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby nie konkurowała w SEO z `/pompy-ciepla/`.
 
