@@ -30,8 +30,8 @@
   <header class="topbar">
     <div class="container topbar__inner">
       <a class="brand" href="#top" aria-label="Niezależny Dom – początek strony">
-        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13v14h16V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="16" cy="19.5" r="3.2" fill="#C2F542"/></svg>
-        <span class="brand__name">Niezależny Dom</span>
+        <!-- Logo w wersji jasnej (szary tekst przekolorowany na krem pod ciemny pasek). Docelowo: oficjalne SVG. -->
+        <img class="brand__logo" src="assets/img/logo-light.png" alt="NiezależnyDom.pl" width="137" height="40">
       </a>
       <div class="topbar__right">
         <span class="topbar__badge mono" data-daikin-status>Autoryzowany Serwis Daikin</span>
@@ -154,8 +154,7 @@
       <div class="container split split--igor">
         <div class="portrait">
           <div class="portrait__ring" aria-hidden="true"></div>
-          <!-- TODO: podmienić na zdjęcie: assets/img/igor.jpg (portret, tło neutralne) -->
-          <img class="portrait__img" src="assets/img/igor-placeholder.svg" alt="mgr inż. Igor Kotwicki, właściciel Niezależnego Domu" width="440" height="440" loading="lazy">
+          <img class="portrait__img" src="assets/img/igor.webp" alt="mgr inż. Igor Kotwicki, właściciel Niezależnego Domu" width="440" height="440" loading="lazy">
           <figure class="portrait__card">
             <blockquote>„Nie sprzedajemy pomp ciepła. Sprzedajemy pewność, że ktoś to policzył, zrobił dobrze i zostanie z Tobą, kiedy coś pójdzie nie tak.”</blockquote>
             <figcaption><strong>mgr inż. Igor Kotwicki</strong><span class="mono" data-igor-role>Właściciel · projektowanie i wykonawstwo instalacji</span></figcaption>
@@ -217,6 +216,31 @@
       </div>
     </section>
 
+    <!-- Realizacja nowego domu.
+         ⚠️ PRZYKŁAD: miejscowość, metraż i parametry są ZMYŚLONE na czas budowy strony.
+         Przed uruchomieniem reklam podmienić na prawdziwą realizację albo usunąć całą sekcję.
+         Zdjęcie kotłowni pochodzi z realizacji firmy. -->
+    <section class="section section--dark" aria-labelledby="case-title">
+      <div class="container case">
+        <figure class="case__photo">
+          <img src="assets/img/realizacja-kotlownia.webp" alt="Kotłownia po montażu: jednostka wewnętrzna Daikin Altherma z zasobnikiem ciepłej wody" width="900" height="1200" loading="lazy">
+          <figcaption>Kotłownia po montażu</figcaption>
+        </figure>
+        <div>
+          <p class="case__tag">Przykład z budowy</p>
+          <h2 id="case-title" class="h2">Dom 165 m² w Skórzewie pod Poznaniem</h2>
+          <p class="lead lead--dark">Inwestorzy odezwali się na etapie stanu surowego otwartego, kiedy wybierali ogrzewanie. Z projektu policzyliśmy zapotrzebowanie domu na ciepło i ustaliliśmy, co przygotować przed instalacjami i wylewkami. Pompę zamontowaliśmy po tynkach i uruchomiliśmy przed przeprowadzką.</p>
+          <dl class="facts facts--case">
+            <div><dt>Zgłoszenie</dt><dd>Stan surowy otwarty</dd></div>
+            <div><dt>Ogrzewanie</dt><dd>Podłogówka w całym domu</dd></div>
+            <div><dt>Pompa</dt><dd>Daikin Altherma 3, 8 kW, jednostka wewnętrzna z zasobnikiem ciepłej wody</dd></div>
+            <div><dt>Zakres</dt><dd>Obliczenia zapotrzebowania na ciepło, kotłownia, montaż, uruchomienie i serwis</dd></div>
+          </dl>
+          <p class="section-cta"><button class="btn btn--primary" type="button" data-start-quiz="budowa">Omów swój projekt</button></p>
+        </div>
+      </div>
+    </section>
+
     <!-- 5. Opinie ------------------------------------------------------------>
     <section class="section section--cream" aria-labelledby="opinie-title">
       <div class="container">
@@ -230,9 +254,6 @@
           </a>
         </div>
 
-        <!-- TODO: realizacja nowego domu (gdy firma zbierze materiał): zdjęcie z jednostką Daikin, miejscowość,
-             etap zgłoszenia, decyzja podjęta przed instalacjami, zakres wykonany przez firmę, cytat klienta.
-             Wstawić jako pierwszą kartę <figure class="review review--feature"> zamiast opinii o doborze. -->
         <div class="reviews">
           <figure class="review review--feature">
             <blockquote>„Miałem kontakt z kilkoma firmami i mogę powiedzieć, że z Niezależnym już na etapie doboru sprzętu od razu da się wyczuć, że znają się na rzeczy.”</blockquote>
@@ -274,7 +295,7 @@
         <ul class="care">
           <li class="care__item">
             <span class="care__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></span>
-            <div><h3 data-daikin-status>Autoryzowany Serwis Daikin</h3><p>Uruchomienie i serwis zgodnie z wymaganiami producenta. <a class="link" data-daikin-locator href="https://www.daikin.pl/pl_pl/Znajdz-dystrybutora-Daikin/594010.html" target="_blank" rel="noopener">Nasz wpis na stronie Daikin</a></p></div>
+            <div><img class="care__brand" src="assets/img/daikin-logo.png" alt="Daikin" width="92" height="20" loading="lazy"><h3 data-daikin-status>Autoryzowany Serwis Daikin</h3><p>Uruchomienie i serwis zgodnie z wymaganiami producenta. <a class="link" data-daikin-locator href="https://www.daikin.pl/pl_pl/Znajdz-dystrybutora-Daikin/594010.html" target="_blank" rel="noopener">Nasz wpis na stronie Daikin</a></p></div>
           </li>
           <li class="care__item">
             <span class="care__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9 12 4l9 5v11H3z"/><path d="M8 20v-6h8v6M8 17h8"/></svg></span>

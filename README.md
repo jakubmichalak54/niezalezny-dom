@@ -69,7 +69,7 @@ Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy,
 - **Bez cen i bez mocy „z metrażu”.** Brief: cen na stronie nie ma, a podawanie kW z metrażu przeczyłoby przekazowi „dobór z obliczeń”. Wynik quizu to wnioski i następne kroki.
 - **Kafelek awarii nazywa usługę:** „Chcę wymienić zepsuty piec na pompę ciepła”, żeby nie zgłaszały się osoby szukające naprawy kotła.
 - **Pytanie o dodatki (PV, raty, cisza) jest domyślnie wyłączone.** Doradca porusza te tematy w rozmowie. Włącz je (`quiz.askExtras`) do testu A/B długiej ścieżki.
-- **Telefon z wyjaśnieniem, e-mail opcjonalny, zgody marketingowe osobno dla kanałów.** Podstawą kontaktu jest art. 6 ust. 1 lit. b RODO, zgody są z art. 398 PKE.
+- **Zgody widoczne w formularzu.** Wymagana zgoda na kontakt telefoniczny w sprawie zapytania (bez niej formularz się nie wyśle; w payloadzie `consents.contact_phone` z treścią). Pod nią, zawsze widoczne i opcjonalne, zgody marketingowe osobno dla telefonu, SMS i e-maila (art. 398 PKE). E-mail opcjonalny.
 - **Jedno przejście na pytanie:** szybkie podwójne kliknięcie nie pomija kroku. Wysłanie formularza wymaga sprawdzonego kodu pocztowego.
 
 ### Zasięg (`serviceArea` w `config.js`)
@@ -180,6 +180,8 @@ Teksty są w `config.js` → `variants`.
 
 ## ⚠️ Do potwierdzenia przed publikacją
 
+0. **🚨 Realizacja „Dom 165 m² w Skórzewie” jest ZMYŚLONA** (sekcja po „Jak liczymy moc pompy”, oznaczona komentarzem w `index.html`). Prawdziwe jest tylko zdjęcie kotłowni. Przed uruchomieniem reklam podmienić na prawdziwą realizację albo usunąć sekcję: zmyślony przypadek w reklamie to wprowadzanie w błąd (zasady Google Ads, ustawa o przeciwdziałaniu nieuczciwym praktykom rynkowym). Opinii klienta celowo nie dopisano.
+
 1. **Status Daikin.** Brief mówi „Autoryzowany Serwis Daikin”, a lokalizator Daikin opisuje firmę jako „Certyfikowany instalator oraz dystrybutor produktów Daikin”. Użyjcie brzmienia, które macie na piśmie (zasady Google Ads dot. wprowadzania w błąd). **Zmienia się je w jednym miejscu:** `daikinStatus` w `config.js` (pasek górny, hero, sekcje lęków, opieki i procesu). W sekcji „Po montażu” jest link do wpisu firmy w lokalizatorze (`daikinLocatorUrl`).
 2. **Adres salonu:** Dąbrowskiego 529A czy Unruga 42 (KRS) → `config.js` + `index.html`.
 3. **NIP / KRS** → `config.js` (wymagane przez Google: jasna informacja, kto prowadzi stronę).
@@ -188,8 +190,9 @@ Teksty są w `config.js` → `variants`.
 6. **Igor: rola i cytat.** Na stronie: „Właściciel · projektowanie i wykonawstwo instalacji” (`data-igor-role` w `index.html`) i puenta marki z briefu jako jego cytat. Potrzebna jego akceptacja.
 7. **Opinie** – dodać imiona autorów (za zgodą) i link do wizytówki (`googleReviewsUrl`).
 8. **Zdjęcia** (główny blocker kreatywny):
-   - `assets/img/hero-house.svg` → zdjęcie z **własnej realizacji nowego domu** (dom + jednostka Daikin), podmiana w `styles.css` (`.hero__bg`).
-   - `assets/img/igor-placeholder.svg` → portret Igora (`index.html`, sekcja Igora).
+   - Tło nagłówka to na razie **wizualizacja Daikin** (`assets/img/hero-b.webp`). Docelowo zdjęcie z własnej realizacji nowego domu z jednostką zewnętrzną: podmiana w `styles.css` (`--hero-img` w `.hero__bg`). Sprawdzić, czy materiały producenta można używać w reklamach.
+   - Portret Igora: `assets/img/igor.webp` (gotowe).
+   - Zdjęcie montera od Daikin Europe **nie jest użyte**: to zdjęcie producenta, nie nasz pracownik, a strona nie może sugerować, że to nasza ekipa.
    - **Realizacja nowego domu** w sekcji opinii: szablon jest w komentarzu HTML (`TODO: realizacja nowego domu`). Zdjęcie, miejscowość, etap, na którym się zgłosili, co dobrano. Tylko prawdziwa realizacja za zgodą inwestora.
 9. **Logo** – w pasku górnym jest tymczasowy znak tekstowy. Podmienić na oficjalne SVG.
 10. **Dotacje.** Stan naborów (Moje Ciepło, Czyste Powietrze, PME2) w dniu publikacji. Dla Mojego Ciepła potwierdzić zapis „wniosek składa się po uruchomieniu pompy” (sekcja dotacji i podziękowanie w quizie).

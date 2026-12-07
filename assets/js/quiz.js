@@ -438,13 +438,16 @@
       h += '<label class="chip-radio"><input type="radio" name="when" value="' + o[0] + '"' + (on ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
     });
     h += '</div></fieldset>';
-    h += '<details class="consents"><summary>Zgody marketingowe (opcjonalne)</summary>';
-    h += '<p class="consents__intro">Możesz zgodzić się na informacje o ofercie i promocjach. Każdą zgodę możesz w dowolnej chwili wycofać.</p>';
+    // Zgoda na kontakt telefoniczny w sprawie zapytania – wymagana i zawsze widoczna (decyzja firmy).
+    h += '<label class="check check--req"><input type="checkbox" id="nd-contact_phone" name="contact_phone"' + (c.contactConsent ? ' checked' : '') + ' aria-describedby="nd-contact_phone-err"><span>' + esc(CONTACT_CONSENT) + ' *</span></label>';
+    h += '<p class="field__err" id="nd-contact_phone-err" role="alert"></p>';
+    h += '<div class="consents"><p class="consents__title">Zgody marketingowe (opcjonalne)</p>';
+    h += '<p class="consents__intro">Każdą zgodę możesz w dowolnej chwili wycofać.</p>';
     h += consent('mkt_phone', 'Zgadzam się na kontakt telefoniczny w celach marketingowych.');
     h += consent('mkt_sms', 'Zgadzam się na otrzymywanie informacji marketingowych SMS-em.');
     h += consent('mkt_email', 'Zgadzam się na otrzymywanie informacji marketingowych e-mailem.');
-    h += '</details>';
-    h += '<p class="legal">Administratorem danych jest ' + esc((C.company && C.company.name) || 'Niezależny Dom Sp. z o.o.') + '. Dane przetwarzamy, żeby odpowiedzieć na Twoje zapytanie i przygotować dobór (art. 6 ust. 1 lit. b RODO). <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</p>';
+    h += '</div>';
+    h += '<p class="legal">Administratorem danych jest ' + esc(((C.company && C.company.name) || 'Niezależny Dom Sp. z o.o.').replace(/\.$/, '')) + '. Dane przetwarzamy, żeby odpowiedzieć na Twoje zapytanie i przygotować dobór (art. 6 ust. 1 lit. b RODO). <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</p>';
     h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Poproś o kontakt w sprawie wyceny</button>';
     h += '<p class="field__err field__err--form" role="alert" data-form-err></p>';
     h += '<p class="quiz__foot">' + esc(C.contactPromise || '') + '</p>';
@@ -459,6 +462,7 @@
       ' value="' + esc(value || '') + '" aria-describedby="' + id + '-help ' + id + '-err">' +
       '<p class="field__help" id="' + id + '-help">' + help + '</p><p class="field__err" id="' + id + '-err" role="alert"></p></div>';
   }
+  var CONTACT_CONSENT = 'Zgadzam się na kontakt telefoniczny na podany numer w sprawie mojego zapytania (dobór i wycena pompy ciepła).';
   function consent(name, text) {
     return '<label class="check"><input type="checkbox" name="' + name + '"><span>' + text + '</span></label>';
   }
@@ -684,6 +688,10 @@
         if (el.getAttribute('aria-invalid') === 'true' && !V[n](el.value)) showErr(el, '');
       });
     });
+    form.elements.contact_phone.addEventListener('change', function () {
+      if (this.checked) { showErr(this, ''); this.parentNode.setAttribute('aria-invalid', 'false'); }
+      persist(form);
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var firstBad = null;
@@ -693,6 +701,11 @@
         showErr(el, m);
         if (m && !firstBad) firstBad = el;
       });
+      var cc = form.elements.contact_phone;
+      var ccErr = cc.checked ? '' : 'Zaznacz zgodę, żebyśmy mogli do Ciebie oddzwonić.';
+      showErr(cc, ccErr);
+      cc.parentNode.setAttribute('aria-invalid', ccErr ? 'true' : 'false');
+      if (ccErr && !firstBad) firstBad = cc;
       if (firstBad) { firstBad.focus(); return; }
       persist(form);
       // Wysyłka wymaga sprawdzonej lokalizacji – bez kodu w zasięgu wracamy do pytania o kod.
@@ -714,6 +727,7 @@
       phone: form.elements.phone.value.trim(),
       email: form.elements.email.value.trim(),
       city: form.elements.city ? form.elements.city.value.trim() : '',
+      contactConsent: !!(form.elements.contact_phone && form.elements.contact_phone.checked),
       when: (form.querySelector('input[name="when"]:checked') || {}).value || 'obojetnie'
     };
     save();
@@ -764,7 +778,11 @@
         email: a.contact.email || '',
         preferred_time: a.contact.when
       },
-      consents: { legal_basis_contact: 'art. 6 ust. 1 lit. b RODO', marketing: consentText, recorded_at: now, page: location.href },
+      consents: {
+        legal_basis_contact: 'art. 6 ust. 1 lit. b RODO',
+        contact_phone: { granted: !!form.elements.contact_phone.checked, text: CONTACT_CONSENT },
+        marketing: consentText, recorded_at: now, page: location.href
+      },
       tracking: getTracking()
     };
   }
