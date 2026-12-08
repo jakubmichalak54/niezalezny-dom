@@ -17,7 +17,8 @@
   --danger: #B3261E;
 
   --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Bez kroju maszynowego: drobne etykiety też w Manrope (JetBrains Mono wyglądał jak szablon). */
+  --mono: var(--font);
 
   --radius: 18px;
   --radius-sm: 12px;
@@ -92,7 +93,7 @@ button { font: inherit; color: inherit; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand__logo { display: block; height: 40px; width: auto; }
 .topbar__right { display: flex; align-items: center; gap: 18px; }
-.topbar__badge { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted-dark); }
+.topbar__badge { font-size: .85rem; font-weight: 600; color: var(--muted-dark); }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; background: var(--ink); color: var(--cream); padding: 120px 0 72px; overflow: hidden; isolation: isolate; }
@@ -134,7 +135,7 @@ button { font: inherit; color: inherit; }
   outline: none; scroll-margin-top: 90px;
 }
 .quiz__head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
-.quiz__label, .quiz__count { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.quiz__label, .quiz__count { font-size: .88rem; font-weight: 600; color: var(--muted); }
 .quiz__back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 6px 8px 6px 0; cursor: pointer; font-weight: 600; font-size: .95rem; color: var(--muted); }
 .quiz__back:hover { color: var(--ink); }
 .quiz__back .qico { width: 18px; height: 18px; }
@@ -148,7 +149,7 @@ a.quiz__trust:hover { text-decoration: underline; }
 .quiz__trust .stars { margin: 0 1px; letter-spacing: 0; }
 .notice { margin: 16px 0 4px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--lime-soft); border-left: 3px solid var(--ink); font-size: .92rem; line-height: 1.45; }
 .quiz__foot { margin-top: 16px; font-size: .85rem; color: var(--muted); text-align: center; }
-.quiz__sub { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 24px 0 10px; font-weight: 500; }
+.quiz__sub { font-size: 1rem; color: var(--ink); margin: 24px 0 10px; font-weight: 800; }
 .quiz__noscript { padding: 20px; }
 
 .qico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -194,14 +195,14 @@ a.quiz__trust:hover { text-decoration: underline; }
 .pc { margin-top: 20px; }
 .pc__row { position: relative; }
 .pc__ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-.input--pc { padding-left: 48px; font-family: var(--mono); font-size: 1.25rem; letter-spacing: .08em; }
+.input--pc { padding-left: 48px; font-size: 1.25rem; letter-spacing: .04em; }
 .pc .btn { margin-top: 14px; }
 
 .preview { list-style: none; padding: 14px; margin: 16px 0 4px; background: var(--cream); border-radius: var(--radius-sm); display: grid; gap: 10px; font-size: .9rem; line-height: 1.45; }
 .preview li { display: flex; gap: 10px; }
 .preview .qico { flex: none; color: var(--lime-deep); stroke-width: 2.6; margin-top: 2px; }
 .quiz__call { margin-top: 16px; }
-.quiz__or { text-align: center; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-top: 12px; }
+.quiz__or { text-align: center; font-size: .88rem; color: var(--muted); margin-top: 12px; }
 
 .when { border: 0; padding: 0; margin: 14px 0 0; }
 .when__row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -232,7 +233,7 @@ a.quiz__trust:hover { text-decoration: underline; }
 .insights li { background: var(--cream); border-left: 3px solid var(--lime-deep); border-radius: 8px; padding: 12px 14px; display: grid; gap: 2px; font-size: .92rem; line-height: 1.45; }
 .insights strong { font-size: .98rem; }
 .next { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: .94rem; }
-.next li::marker { font-family: var(--mono); font-weight: 500; }
+.next li::marker { font-weight: 800; }
 .quiz__body--done .btn--link { margin-top: 18px; color: var(--muted); font-size: .9rem; }
 
 /* ---------- Sekcje ---------- */
@@ -328,7 +329,7 @@ a.rating[href]:hover { border-color: var(--ink); }
 }
 .portrait__card blockquote { margin: 0; font-weight: 600; line-height: 1.45; font-size: 1rem; }
 .portrait__card figcaption { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
-.portrait__card figcaption span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }
+.portrait__card figcaption span { font-size: .85rem; font-weight: 600; color: var(--lime); }
 .team__note { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ink-line); color: var(--muted-dark); font-size: .98rem; }
 
 /* Dotacje */
@@ -384,8 +385,8 @@ a.rating[href]:hover { border-color: var(--ink); }
 .map__city circle { fill: var(--cream); }
 .map__city text, .map__hq { font-family: var(--font); font-size: 11px; fill: #D5D3CC; font-weight: 600; }
 .map__hq { font-size: 13px; fill: var(--lime); font-weight: 800; }
-.map__ring { font-size: 9px; fill: var(--muted-dark); letter-spacing: .1em; }
-.map figcaption { text-align: center; font-size: 11px; color: var(--muted-dark); letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; }
+.map__ring { font-size: 10px; fill: var(--muted-dark); }
+.map figcaption { text-align: center; font-size: .85rem; color: var(--muted-dark); margin-top: 8px; }
 
 /* Stopka */
 .footer { background: #08090B; color: var(--muted-dark); padding: 40px 0 48px; font-size: .88rem; }
