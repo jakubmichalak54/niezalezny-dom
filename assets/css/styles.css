@@ -324,7 +324,7 @@ a.rating[href]:hover { border-color: var(--ink); }
 .portrait__img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: var(--ink-2); }
 .portrait__card {
   /* Pod portretem, nie na nim – karta nie zasłania Igora. */
-  position: relative; margin: 44px 0 0;
+  position: relative; margin: 76px 0 0; /* wyraźny odstęp od okręgu (ok. 56 px), żeby karta go nie „dotykała” */
   background: var(--ink-2); border: 1px solid var(--ink-line); border-radius: var(--radius); padding: 22px 24px;
 }
 .portrait__card blockquote { margin: 0; font-weight: 600; line-height: 1.45; font-size: 1rem; }
@@ -473,7 +473,7 @@ a.rating[href]:hover { border-color: var(--ink); }
   .process li::before { top: 2px; left: -8px; }
   .process__n { margin-top: 0; }
   .portrait { max-width: 300px; }
-  .portrait__card { margin-top: 32px; }
+  .portrait__card { margin-top: 52px; }
   .portrait__ring { top: -12px; left: -12px; width: calc(100% + 24px); }
   .facts div { grid-template-columns: 1fr; gap: 4px; }
   .footer__inner { grid-template-columns: 1fr; }
