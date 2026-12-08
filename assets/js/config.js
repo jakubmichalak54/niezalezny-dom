@@ -89,7 +89,6 @@ window.ND_CONFIG = {
   variantOrder: ['awaria', 'budowa', 'modernizacja', 'daikin'],
   variants: {
     default: {
-      eyebrow: 'Daikin Altherma · Poznań i okolice do ok. 150 km',
       h1: 'Budujesz dom?',
       h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
       lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i późniejszy serwis prowadzi nasz zespół.',
@@ -98,7 +97,6 @@ window.ND_CONFIG = {
     },
     budowa: {
       match: /budow|buduj|nowy dom|nowego domu|nowym domu|dom w budowie|projekt/i,
-      eyebrow: 'Daikin Altherma · Poznań i okolice do ok. 150 km',
       h1: 'Budujesz dom?',
       h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
       lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i późniejszy serwis prowadzi nasz zespół.',
@@ -107,7 +105,6 @@ window.ND_CONFIG = {
     },
     modernizacja: {
       match: /piec|wymian|modern|kocio[lł]|wegl|węgl|gaz/i,
-      eyebrow: 'Wymiana pieca na pompę ciepła · Wielkopolska',
       h1: 'Wymiana pieca na pompę ciepła.',
       h1Accent: 'Także w starszym domu z grzejnikami.',
       lead: 'Liczymy zapotrzebowanie domu na ciepło i sprawdzamy Twoje grzejniki. Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną. Wniosek o dotację przygotujemy za Ciebie.',
@@ -116,7 +113,6 @@ window.ND_CONFIG = {
     },
     awaria: {
       match: /awari|zepsu|pad[lł]|nie dzia|pilna|pilnie/i,
-      eyebrow: 'Pilna wymiana pieca · Poznań i Wielkopolska',
       h1: 'Piec padł? Wymiana na pompę ciepła od 9 dni.',
       h1Accent: 'Dzwonisz prosto do nas, do Poznania.',
       lead: 'Przy awarii skracamy wszystko do minimum: krótki quiz albo od razu telefon. Własne ekipy, części Daikin na miejscu w Poznaniu.',
@@ -126,7 +122,6 @@ window.ND_CONFIG = {
     },
     daikin: {
       match: /daikin|altherma/i,
-      eyebrow: 'Daikin Altherma · Poznań i okolice do ok. 150 km',
       h1: 'Pompy ciepła Daikin Altherma z montażem i serwisem.',
       h1Accent: '{status} z magazynem części w Poznaniu.',
       lead: 'Montujemy wyłącznie Daikin. Model dobieramy z obliczeń zapotrzebowania na ciepło, montujemy własną ekipą i sami serwisujemy.',

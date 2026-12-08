@@ -52,14 +52,6 @@ button { font: inherit; color: inherit; }
 .skip-link:focus { left: 8px; }
 
 /* ---------- Typografia sekcji ---------- */
-.eyebrow {
-  font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .14em;
-  color: var(--muted); margin-bottom: 16px;
-  display: inline-flex; align-items: center; gap: 10px;
-}
-.eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--lime-deep); }
-.eyebrow--dark { color: var(--lime); }
-.eyebrow--dark::before { background: var(--lime); }
 
 .h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 800; max-width: 22ch; }
 .hero__title .hl { display: inline; }
@@ -428,7 +420,6 @@ a.rating[href]:hover { border-color: var(--ink); }
      nagłówek -> quiz -> dowody -> opis. */
   .hero__grid { display: flex; flex-direction: column; gap: 0; }
   .hero__copy { display: contents; }
-  .hero__copy .eyebrow { order: 1; }
   .hero__title { order: 2; }
   .hero__quiz { order: 3; margin-top: 24px; }
   .proof { order: 4; }
@@ -459,7 +450,6 @@ a.rating[href]:hover { border-color: var(--ink); }
   .quiz__head { min-height: 24px; }
   .hero__title { font-size: 1.7rem; }
   .hero__title .hl { font-size: .82em; }
-  .hero__copy .eyebrow { display: none; } /* na telefonie każdy wiersz nad quizem kosztuje */
   .hero__lead { font-size: 1.02rem; }
   .proof { margin-top: 28px; }
   .proof__num { font-size: 1.3rem; }
