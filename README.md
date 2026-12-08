@@ -31,7 +31,7 @@ Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontak
 | # | Sekcja | Po co |
 |---|---|---|
 | 1 | Hero + pierwsze pytanie quizu | „Budujesz dom? Dobierzemy pompę ciepła do Twojego projektu.” Wejście w quiz bez przewijania (także 360×640) |
-| 2 | „Z czym przychodzisz?” + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
+| 2 | „Budowa, wymiana pieca albo awaria” + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
 | 3 | Igor | „Pompy dobiera u nas Igor Kotwicki, inżynier instalacji.” Kontrakty, uprawnienia, imiona zespołu z opinii |
 | 4 | Jak liczymy moc pompy | OZC: w nowym domu z projektu, w istniejącym z oględzin. 3–6 tys. zł, opinia klienta, który nie kupił |
 | 5 | Opinie z Google | Pełne cytaty, bez dopisanych nagłówków. Miejsce na realizację nowego domu (szablon w komentarzu HTML) |
@@ -61,7 +61,7 @@ Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby n
 | Kontakt | ✓ | ✓ | ✓ (najpierw przycisk „Zadzwoń teraz”) |
 | **Razem** (bez kodu pocztowego) | **7** (6) | **8** (7) | **5** (4) |
 
-Pierwsze pytanie: **„W jakiej sytuacji szukasz pompy ciepła?”**. Kolejność odpowiedzi i zapowiedź kontaktu pod pytaniem zależą od wariantu (`order`, `quizHint`). Pod pytaniem jest krótki dowód zaufania (`trustLine`, link z `googleReviewsUrl`). Licznik pokazuje łączną liczbę kroków dopiero po wyborze sytuacji.
+Pierwsze pytanie: **„Od czego zaczynamy?”**. Kolejność odpowiedzi i zapowiedź kontaktu pod pytaniem zależą od wariantu (`order`, `quizHint`). Pod pytaniem jest krótki dowód zaufania (`trustLine`, link z `googleReviewsUrl`). Licznik pokazuje łączną liczbę kroków dopiero po wyborze sytuacji.
 
 Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy, instalacja, Moje Ciepło) i „Co dalej” zależne od etapu (projekt → rozmowa o projekcie i materiałach do wyceny; wykończenie → co już wykonano i co uzgodnić przed montażem).
 

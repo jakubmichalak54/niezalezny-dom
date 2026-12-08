@@ -50,7 +50,7 @@
   var STEPS = [
     {
       id: 'situation', type: 'single',
-      title: 'W jakiej sytuacji szukasz pompy ciepła?',
+      title: 'Od czego zaczynamy?',
       hint: function () { return variant().quizHint || 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, czego potrzebujemy do wyceny.'; },
       // Kolejność odpowiedzi zależy od wariantu wejścia (config.variants[*].order); domyślnie budowa pierwsza.
       options: [
