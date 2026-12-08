@@ -439,15 +439,10 @@
     });
     h += '</div></fieldset>';
     // Zgoda na kontakt telefoniczny w sprawie zapytania – wymagana i zawsze widoczna (decyzja firmy).
-    h += '<label class="check check--req"><input type="checkbox" id="nd-contact_phone" name="contact_phone"' + (c.contactConsent ? ' checked' : '') + ' aria-describedby="nd-contact_phone-err"><span>' + esc(CONTACT_CONSENT) + ' *</span></label>';
+    // Jedna, wymagana i widoczna zgoda (decyzja firmy). Link do polityki prywatności w jej treści.
+    h += '<label class="check check--req"><input type="checkbox" id="nd-contact_phone" name="contact_phone"' + (c.contactConsent ? ' checked' : '') + ' aria-describedby="nd-contact_phone-err"><span>' + esc(CONTACT_CONSENT) + ' <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</span></label>';
     h += '<p class="field__err" id="nd-contact_phone-err" role="alert"></p>';
-    h += '<div class="consents"><p class="consents__title">Zgody marketingowe (opcjonalne)</p>';
-    h += '<p class="consents__intro">Każdą zgodę możesz w dowolnej chwili wycofać.</p>';
-    h += consent('mkt_phone', 'Zgadzam się na kontakt telefoniczny w celach marketingowych.');
-    h += consent('mkt_sms', 'Zgadzam się na otrzymywanie informacji marketingowych SMS-em.');
-    h += consent('mkt_email', 'Zgadzam się na otrzymywanie informacji marketingowych e-mailem.');
-    h += '</div>';
-    h += '<p class="legal">Administratorem danych jest ' + esc(((C.company && C.company.name) || 'Niezależny Dom Sp. z o.o.').replace(/\.$/, '')) + '. Dane przetwarzamy, żeby odpowiedzieć na Twoje zapytanie i przygotować dobór (art. 6 ust. 1 lit. b RODO). <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</p>';
+    h += '<p class="legal">Administratorem danych jest ' + esc(((C.company && C.company.name) || 'Niezależny Dom Sp. z o.o.').replace(/\.$/, '')) + '. Dane przetwarzamy, żeby odpowiedzieć na Twoje zapytanie i przygotować dobór.</p>';
     h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Poproś o kontakt w sprawie wyceny</button>';
     h += '<p class="field__err field__err--form" role="alert" data-form-err></p>';
     h += '<p class="quiz__foot">' + esc(C.contactPromise || '') + '</p>';
@@ -462,10 +457,7 @@
       ' value="' + esc(value || '') + '" aria-describedby="' + id + '-help ' + id + '-err">' +
       '<p class="field__help" id="' + id + '-help">' + help + '</p><p class="field__err" id="' + id + '-err" role="alert"></p></div>';
   }
-  var CONTACT_CONSENT = 'Zgadzam się na kontakt telefoniczny na podany numer w sprawie mojego zapytania (dobór i wycena pompy ciepła).';
-  function consent(name, text) {
-    return '<label class="check"><input type="checkbox" name="' + name + '"><span>' + text + '</span></label>';
-  }
+  var CONTACT_CONSENT = 'Zgadzam się na kontakt telefoniczny i mailowy.';
 
   function renderOut(focus) {
     root.setAttribute('data-step', 'out');
@@ -750,11 +742,6 @@
       readable[k] = Array.isArray(v) ? v.map(function (x) { return (LABELS[k] || {})[x] || x; }) : ((LABELS[k] || {})[v] || v);
     });
     var now = new Date().toISOString();
-    var consentText = {};
-    ['mkt_phone', 'mkt_sms', 'mkt_email'].forEach(function (n) {
-      var el = form.elements[n];
-      consentText[n] = { granted: !!el.checked, text: el.parentNode.textContent.trim() };
-    });
     // Ten sam event_id przy ponownej próbie wysyłki – bez duplikatów w CRM i w reklamach.
     if (!state.pendingEventId) { state.pendingEventId = uuid(); save(); }
     return {
@@ -780,8 +767,8 @@
       },
       consents: {
         legal_basis_contact: 'art. 6 ust. 1 lit. b RODO',
-        contact_phone: { granted: !!form.elements.contact_phone.checked, text: CONTACT_CONSENT },
-        marketing: consentText, recorded_at: now, page: location.href
+        contact: { granted: !!form.elements.contact_phone.checked, text: CONTACT_CONSENT + ' Polityka prywatności: ' + (C.privacyUrl || '') },
+        recorded_at: now, page: location.href
       },
       tracking: getTracking()
     };

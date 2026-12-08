@@ -42,7 +42,7 @@ window.ND_CONFIG = {
     askExtras: false
   },
 
-  privacyUrl: 'https://niezaleznydom.pl/polityka-prywatnosci/', // TODO: sprawdzić adres
+  privacyUrl: 'https://niezaleznydom.pl/polityka-prywatnosci/',
   googleReviewsUrl: '', // TODO: link do wizytówki Google z opiniami
   daikinUrl: 'https://www.daikin.pl/',
 

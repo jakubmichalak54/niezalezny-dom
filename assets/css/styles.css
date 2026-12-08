@@ -212,14 +212,11 @@ a.quiz__trust:hover { text-decoration: underline; }
 .chip-radio input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--cream); }
 .chip-radio input:focus-visible + span { outline: 3px solid var(--lime-deep); outline-offset: 2px; }
 
-.consents { margin-top: 16px; font-size: .88rem; border-top: 1px solid var(--line); padding-top: 12px; }
-.consents summary { cursor: pointer; font-weight: 600; color: var(--muted); }
-.consents__intro { color: var(--muted); margin: 8px 0; }
 .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; line-height: 1.4; }
 .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ink); flex: none; }
 .check--req { margin-top: 14px; font-size: .9rem; }
 .check--req[aria-invalid="true"] span { color: #B42318; }
-.consents__title { font-weight: 700; margin-top: 14px; }
+.check a { color: inherit; text-decoration: underline; }
 .legal { font-size: .78rem; color: var(--muted); margin: 14px 0; line-height: 1.45; }
 .legal a { color: inherit; }
 

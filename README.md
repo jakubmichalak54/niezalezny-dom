@@ -69,7 +69,7 @@ Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy,
 - **Bez cen i bez mocy „z metrażu”.** Brief: cen na stronie nie ma, a podawanie kW z metrażu przeczyłoby przekazowi „dobór z obliczeń”. Wynik quizu to wnioski i następne kroki.
 - **Kafelek awarii nazywa usługę:** „Chcę wymienić zepsuty piec na pompę ciepła”, żeby nie zgłaszały się osoby szukające naprawy kotła.
 - **Pytanie o dodatki (PV, raty, cisza) jest domyślnie wyłączone.** Doradca porusza te tematy w rozmowie. Włącz je (`quiz.askExtras`) do testu A/B długiej ścieżki.
-- **Zgody widoczne w formularzu.** Wymagana zgoda na kontakt telefoniczny w sprawie zapytania (bez niej formularz się nie wyśle; w payloadzie `consents.contact_phone` z treścią). Pod nią, zawsze widoczne i opcjonalne, zgody marketingowe osobno dla telefonu, SMS i e-maila (art. 398 PKE). E-mail opcjonalny.
+- **Jedna zgoda w formularzu, wymagana i widoczna:** „Zgadzam się na kontakt telefoniczny i mailowy. Polityka prywatności.” (link z `privacyUrl`). Bez niej formularz się nie wyśle. W payloadzie `consents.contact` z treścią zgody. Zgód marketingowych nie zbieramy.
 - **Jedno przejście na pytanie:** szybkie podwójne kliknięcie nie pomija kroku. Wysłanie formularza wymaga sprawdzonego kodu pocztowego.
 
 ### Zasięg (`serviceArea` w `config.js`)
@@ -125,7 +125,7 @@ Ustaw `leadEndpoint` w `config.js` (webhook Make/Zapier, CRM, własne API). Quiz
   "answers": { "situation": "Chcę wymienić stary piec", "heating": "Węgiel lub drewno", "...": "..." },
   "answers_raw": { "...": "..." },
   "contact": { "name": "Jan", "phone": "+48600123456", "email": "", "preferred_time": "obojetnie" },
-  "consents": { "legal_basis_contact": "art. 6 ust. 1 lit. b RODO", "marketing": { "mkt_phone": { "granted": false, "text": "..." } }, "recorded_at": "...", "page": "..." },
+  "consents": { "legal_basis_contact": "art. 6 ust. 1 lit. b RODO", "contact": { "granted": true, "text": "Zgadzam się na kontakt telefoniczny i mailowy. Polityka prywatności: https://niezaleznydom.pl/polityka-prywatnosci/" }, "recorded_at": "...", "page": "..." },
   "tracking": { "utm_source": "...", "gclid": "...", "gbraid": "...", "wbraid": "...", "fbclid": "...", "fbp": "...", "fbc": "...", "variant": "default", "landing_url": "...", "referrer": "..." }
 }
 ```
@@ -196,7 +196,7 @@ Teksty są w `config.js` → `variants`.
    - **Realizacja nowego domu** w sekcji opinii: szablon jest w komentarzu HTML (`TODO: realizacja nowego domu`). Zdjęcie, miejscowość, etap, na którym się zgłosili, co dobrano. Tylko prawdziwa realizacja za zgodą inwestora.
 9. **Logo** – w pasku górnym jest tymczasowy znak tekstowy. Podmienić na oficjalne SVG.
 10. **Dotacje.** Stan naborów (Moje Ciepło, Czyste Powietrze, PME2) w dniu publikacji. Dla Mojego Ciepła potwierdzić zapis „wniosek składa się po uruchomieniu pompy” (sekcja dotacji i podziękowanie w quizie).
-11. **Polityka prywatności** – adres (`privacyUrl`) i opis przekazywania zahashowanych danych do Google/Meta. Warto dać do przeglądu prawnikowi.
+11. **Polityka prywatności** – adres potwierdzony; sprawdzić opis przekazywania zahashowanych danych do Google/Meta. Warto dać do przeglądu prawnikowi.
 12. **Filtr zasięgu** – listy prefiksów kodów to przybliżenie. Do uzgodnienia z ekipą (pełne kody lub miejscowości).
 13. **Linia zaufania przy quizie** (`trustLine`) – sprawdzić liczby opinii w dniu publikacji.
 14. **Współpraca z innymi ekipami na budowie** (FAQ, obawy, „Jak pracujemy przy nowym domu”) – opisane tylko w zakresie, który firma realnie wykonuje (uzgodnienia przed instalacjami i wylewkami, montaż, uruchomienie). Sprawdzić z Igorem, czy nic nie obiecuje za dużo.
