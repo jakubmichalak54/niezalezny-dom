@@ -86,6 +86,8 @@ window.ND_CONFIG = {
   // order – kolejność odpowiedzi w 1. pytaniu quizu i kart pod hero (pierwsza karta jest wyróżniona)
   // quizHint – zapowiedź kontaktu pod 1. pytaniem
   // urgentPhone – pokazuje w hero linię "Piec padł? Zadzwoń" (tylko wariant awaryjny)
+  // startSituation – quiz od razu po wyborze sytuacji (kampanie jednoznacznie o nowym domu)
+  // heroCase – w hero karta z przykładem doboru (Tarnowo Podgórne) zamiast czterech liczb
   variantOrder: ['awaria', 'budowa', 'modernizacja', 'daikin'],
   variants: {
     default: {
@@ -93,15 +95,20 @@ window.ND_CONFIG = {
       h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
       lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i serwis w Poznaniu i okolicach prowadzi nasz zespół.',
       order: ['budowa', 'modernizacja', 'awaria'],
-      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby omówić etap budowy i to, czego potrzebujemy do wyceny.'
+      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca. Uzasadnienie doboru i wycenę przygotujemy po analizie projektu.',
+      heroCase: true
     },
     budowa: {
       match: /budow|buduj|nowy dom|nowego domu|nowym domu|dom w budowie|projekt/i,
-      h1: 'Budujesz dom?',
-      h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
-      lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i serwis w Poznaniu i okolicach prowadzi nasz zespół.',
+      // Hero do testu (kampanie tylko o nowym domu): powód do rozmowy przed pierwszym pytaniem.
+      h1: 'Jakiej mocy pompy potrzebuje Twój dom?',
+      h1Accent: 'Policzymy to i pokażemy dlaczego.',
+      lead: 'Na podstawie projektu wyjaśnimy, jaka pompa Daikin wystarczy i ile prądu może zużyć. Jeśli wybierzesz naszą ofertę, montaż i późniejszy serwis w Poznaniu i okolicach prowadzi nasza ekipa.',
       order: ['budowa', 'modernizacja', 'awaria'],
-      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby omówić etap budowy i to, czego potrzebujemy do wyceny.'
+      quizHint: 'Po odpowiedziach oddzwoni Witold, żeby omówić Twój dom. Na tym etapie nie musisz wysyłać projektu.',
+      // Quiz zaczyna od etapu budowy (bez pytania o sytuację); link „Chodzi o istniejący dom” wraca do wyboru.
+      startSituation: 'budowa',
+      heroCase: true
     },
     modernizacja: {
       match: /piec|wymian|modern|kocio[lł]|wegl|węgl|gaz/i,

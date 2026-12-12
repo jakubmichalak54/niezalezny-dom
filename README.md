@@ -30,7 +30,7 @@ Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontak
 
 | # | Sekcja | Po co |
 |---|---|---|
-| 1 | Hero + pierwsze pytanie quizu | „Budujesz dom? Dobierzemy pompę ciepła do Twojego projektu.” Wejście w quiz bez przewijania (także 360×640) |
+| 1 | Hero + pierwsze pytanie quizu | Nagłówek z wariantu, krótkie uzasadnienie, pierwsze pytanie. W wariantach z `heroCase` zamiast czterech liczb jest karta „Dlaczego 4 kW do domu 140 m²?” (link do sekcji z przykładem). **Na telefonie:** nagłówek → uzasadnienie → (awaria: przycisk „Zadzwoń”) → pierwsze pytanie → karta / liczby. Na 360×640 widać pytanie i pierwsze odpowiedzi |
 | 2 | „Budowa, wymiana pieca albo awaria” + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
 | 3 | Igor + ekipa | „Pompy dobiera u nas Igor Kotwicki, inżynier instalacji.” Cytat z podpisem Igora (`podpis-igor.webp`), kontrakty, uprawnienia, imiona zespołu z opinii. Pod spodem zdjęcie ekipy montażowej (`ekipa.webp`) |
 | 4 | Jak liczymy moc pompy | OZC: w nowym domu z projektu, w istniejącym z oględzin. 3–6 tys. zł, opinia o doborze („Miałem kontakt z kilkoma firmami…”) |
@@ -38,7 +38,7 @@ Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontak
 | 6 | Serwis po montażu | Historia z Wigilii, serwis Daikin, magazyn części, 24 h z zastrzeżeniem obszaru, jeden numer |
 | 7 | Dotacje i finansowanie | Moje Ciepło pierwsze (wniosek po uruchomieniu pompy), potem Czyste Powietrze i PME2 |
 | 8 | FAQ (13 pytań) | Najpierw pytania inwestora, w tym „Ile kosztuje pompa ciepła do nowego domu?” (bez kwot: od czego zależy cena i kiedy ją podajemy). Pytania o stare domy na końcu |
-| 9 | Finał + mapa zasięgu | „Masz projekt albo budowa już ruszyła?” i przycisk „Zacznij dobór do nowego domu” |
+| 9 | Finał + mapa zasięgu | „Masz projekt albo budowa już ruszyła?” i przycisk „Umów rozmowę o doborze” |
 
 **Styl tekstu** (żeby strona nie brzmiała jak szablon): w akapitach pogrubiamy 1–2 kluczowe frazy (nie całe zdania w każdym akapicie); bez etykiet nad nagłówkami, bez dwukolorowych puent (limonkowy akcent tylko w hero), bez konstrukcji „X, nie Y” i zapewnień o własnej szczerości, każdy dowód (4,9★/62+, od 2019, status Daikin) w 1–2 miejscach. Opinie cytujemy w całości, bez dopisanych nagłówków. JetBrains Mono tylko w quizie, w pasku górnym i na mapie.
 
@@ -69,7 +69,7 @@ Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy,
 Świadome decyzje:
 - **Bez cen i bez mocy „z metrażu”.** Brief: cen na stronie nie ma, a podawanie kW z metrażu przeczyłoby przekazowi „dobór z obliczeń”. Wynik quizu to wnioski i następne kroki.
 - **Odpowiedzi w 1. pytaniu różnią się od pierwszych słów:** „Buduję dom”, „Piec działa, ale chcę go wymienić”, „Piec się zepsuł, chcę pompę ciepła zamiast niego”. Kafelek awarii nazywa usługę, żeby nie zgłaszały się osoby szukające naprawy kotła. Karty pod hero mają te same nazwy.
-- **Jedna nazwa akcji:** każdy przycisk, który otwiera pytania, to „Zacznij dobór” (w finale „Zacznij dobór do nowego domu”). Na stronie nie używamy słowa „quiz”.
+- **Jedna nazwa akcji:** każdy przycisk, który otwiera pytania, to „Umów rozmowę o doborze”; przycisk wysyłki to „Chcę porozmawiać o doborze”. Nie „Zacznij dobór”, bo sugerowało, że po pytaniach zobaczę moc albo cenę. Obietnica jest rozdzielona wprost: **teraz** rozmowa z Witoldem, **po analizie projektu** uzasadnienie doboru i wycena (podpowiedź pod 1. pytaniem, krok 2 „Jak pracujemy”). Na stronie nie używamy słowa „quiz”.
 - **Formularz kontaktu:** imię, telefon, e-mail (opcjonalnie) i jedna zgoda. Bez pola „Kiedy dzwonić”. Strona niczego nie wysyła klientowi: po formularzu oddzwania Witold (`advisorName`).
 - **Pytanie o dodatki (PV, raty, cisza) jest domyślnie wyłączone.** Doradca porusza te tematy w rozmowie. Włącz je (`quiz.askExtras`) do testu A/B długiej ścieżki.
 - **Jedna zgoda w formularzu, wymagana i widoczna:** „Zgadzam się na kontakt telefoniczny i mailowy. Polityka prywatności.” (link z `privacyUrl`). Bez niej formularz się nie wyśle. W payloadzie `consents.contact` z treścią zgody. Zgód marketingowych nie zbieramy.
@@ -158,12 +158,12 @@ Wklej kontener GTM w `<head>` (miejsce jest oznaczone komentarzem). Zdarzenia w 
 
 ## Warianty wejścia (message match)
 
-Jeden adres, wariant dopasowany do reklamy. Wariant ustala nagłówek, kolejność odpowiedzi w 1. pytaniu i kart pod hero (`order`), zapowiedź kontaktu (`quizHint`) i to, czy w hero jest linia „Piec padł? Zadzwoń” (`urgentPhone`).
+Jeden adres, wariant dopasowany do reklamy. Wariant ustala nagłówek, kartę z przykładem w hero (`heroCase`: `default`, `budowa`), start quizu (`startSituation`), kolejność odpowiedzi w 1. pytaniu i kart pod hero (`order`), zapowiedź kontaktu (`quizHint`) i to, czy w hero jest linia „Piec padł? Zadzwoń” (`urgentPhone`).
 
 | Wariant | Nagłówek | `order` | Telefon w hero |
 |---|---|---|---|
 | `default` (brak parametru) | „Budujesz dom? Dobierzemy pompę ciepła do Twojego projektu.” | budowa, wymiana, awaria | – |
-| `budowa` | jak `default` | budowa, wymiana, awaria | – |
+| `budowa` | „Jakiej mocy pompy potrzebuje Twój dom? Policzymy to i pokażemy dlaczego.” **Quiz bez pytania o sytuację:** zaczyna od „Na jakim etapie jest Twoja budowa?” (`startSituation`), z linkiem „Chodzi o istniejący dom” (wraca do wyboru, zdarzenie `quiz_switch_existing_house`). W payloadzie `situation_preset: true` | – (pierwsze pytanie: etap) | – |
 | `modernizacja` | „Wymiana pieca na pompę ciepła. Także w starszym domu z grzejnikami.” | wymiana, awaria, budowa | – |
 | `awaria` | „Piec padł? Wymiana na pompę ciepła od 9 dni.” | awaria, wymiana, budowa | ✓ |
 | `daikin` | „Pompy ciepła Daikin Altherma z montażem i serwisem.” | budowa, wymiana, awaria | – |
@@ -175,7 +175,7 @@ Teksty są w `config.js` → `variants`.
 ## Czerwone linie z briefu (sprawdzone w treści)
 
 - Brak cen, promocji i sztucznej presji czasu.
-- Liczby wyłącznie z sekcji 7 briefu: 1000+, 4,9★/62+ (zmiana z 142 na prośbę klienta), 12 lat, 24 h, od 2019, 9 dni, 3–6 tys. zł, 240+ B2B, 18 wspólnot, 16 pomp. Do tego 20+ lat doświadczenia Igora (sekcja 2), 70°C (sekcja 3) i kwoty dotacji z zastrzeżeniem.
+- Liczby wyłącznie z sekcji 7 briefu i ze strony firmy: 350+ pomp ciepła (zamiast „1000+ instalacji”, które dotyczy całego OZE i na stronie o pompach myli), 4,9★/62+ (zmiana z 142 na prośbę klienta), 12 lat, 24 h, od 2019, 9 dni, 3–6 tys. zł, 240+ B2B, 18 wspólnot, 16 pomp. Do tego 20+ lat doświadczenia Igora (sekcja 2), 70°C (sekcja 3) i kwoty dotacji z zastrzeżeniem.
 - 24 h serwisu zawsze z dopiskiem o obszarze serwisowym.
 - Gaz: „ostatnio potaniał”, a wzrost kosztów tylko jako prognoza związana z ETS2, bez dat i kwot.
 - Dotacje jako „do X tys. zł przy spełnieniu warunków”, bez mieszania programów i bez dat naboru.
@@ -183,7 +183,9 @@ Teksty są w `config.js` → `variants`.
 
 ## 💭 Nagłówek w hero: decyzja wstrzymana
 
-Obecnie (domyślnie i w `?v=budowa`): **„Budujesz dom? / Dobierzemy pompę ciepła do Twojego projektu.”** Zostaje do odwołania.
+Domyślnie (`default`): **„Budujesz dom? / Dobierzemy pompę ciepła do Twojego projektu.”** Zostaje do odwołania.
+
+**Do testu w `?v=budowa` (wdrożone):** „Jakiej mocy pompy potrzebuje Twój dom? / Policzymy to i pokażemy dlaczego.” Odpowiedź na „dlaczego oni?”: nie musisz wierzyć nam na słowo, pokażemy, skąd wzięła się moc pompy, a potem sami ją zamontujemy i będziemy serwisować. Dwa powody do kontaktu: przed zakupem rozumiem, za co płacę; po zakupie wiem, do kogo zadzwonić. Linia „Pompy ciepła Daikin do nowych domów · Poznań i okolice” nad nagłówkiem celowo pominięta (etykiety nad nagłówkiem usunięte na prośbę klienta); Daikin i Poznań są w tekście pod nagłówkiem.
 
 **Pytania klienta (komentarze do podglądu, 12.12.2026):**
 1. Czy da się napisać nagłówek, który celuje głównie w budujących nowy dom, ale nie wyklucza osób wymieniających piec?
@@ -193,7 +195,7 @@ Obecnie (domyślnie i w `?v=budowa`): **„Budujesz dom? / Dobierzemy pompę cie
 **Wnioski:**
 - „Dobór” obiecuje każdy instalator, więc to słaby wyróżnik. Trudne do skopiowania jest połączenie trzech rzeczy: obliczenia robi inżynier (Igor), montuje własna ekipa (te same osoby od 2019 r.), a po montażu serwisujemy sami jako Autoryzowany Serwis Daikin z magazynem części w Poznaniu.
 - Daikin w nagłówku: raczej tak. To fakt (montujemy tylko Daikin), marka kojarzy się z jakością i odsiewa szukających najtańszej pompy. Sama marka nie wyróżnia nas na tle innych instalatorów Daikin, więc musi iść w parze z obliczeniami, własną ekipą i serwisem.
-- Nowy nagłówek ustawić jako domyślny. Wariant `?v=budowa` może zachować obecny tekst do reklam kierowanych tylko na nowe domy.
+- Nagłówka budowlanego nie rozciągamy na wszystkie kampanie: modernizacja ma „Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną”, awaria najpierw telefon, Daikin własny serwis i części w Poznaniu.
 
 **Warianty** (pierwsza linia / druga linia na zielono). Unikamy konstrukcji „X, nie Y” (styl tekstu).
 
@@ -210,7 +212,7 @@ Obecnie (domyślnie i w `?v=budowa`): **„Budujesz dom? / Dobierzemy pompę cie
 
 ## ⚠️ Do potwierdzenia przed publikacją
 
-0. **🚨 Realizacja „Dom 165 m² w Skórzewie” jest ZMYŚLONA** (sekcja po „Jak liczymy moc pompy”, oznaczona komentarzem w `index.html`). Prawdziwe jest tylko zdjęcie kotłowni. Przed uruchomieniem reklam podmienić na prawdziwą realizację albo usunąć sekcję: zmyślony przypadek w reklamie to wprowadzanie w błąd (zasady Google Ads, ustawa o przeciwdziałaniu nieuczciwym praktykom rynkowym). Opinii klienta celowo nie dopisano.
+0. **Przykład doboru: Tarnowo Podgórne** (zastąpił zmyśloną realizację ze Skórzewa). Fakty wyłącznie z artykułu na blogu firmy (link w sekcji): ok. 140 m², dom murowany, podłogówka, dogrzewany garaż, Daikin 4 kW, zasobnik 230 l, montaż w wycenie, umowa przed montażem. Kwoty 41 000 zł brutto z artykułu **nie podajemy** (decyzja: na razie bez cen; do testu razem z ceną w FAQ). Zdjęcie kotłowni jest z innej realizacji (tak opisane). Do sprawdzenia z Witoldem: czy w rozmowie podaje szacunek zużycia prądu (obiecuje to tekst w `?v=budowa`).
 
 1. **Status Daikin.** Brief mówi „Autoryzowany Serwis Daikin”, a lokalizator Daikin opisuje firmę jako „Certyfikowany instalator oraz dystrybutor produktów Daikin”. Użyjcie brzmienia, które macie na piśmie (zasady Google Ads dot. wprowadzania w błąd). **Zmienia się je w jednym miejscu:** `daikinStatus` w `config.js` (pasek górny, hero, sekcje lęków, opieki i procesu). W sekcji „Po montażu” jest link do wpisu firmy w lokalizatorze (`daikinLocatorUrl`).
 2. **Adres salonu:** Dąbrowskiego 529A czy Unruga 42 (KRS) → `config.js` + `index.html`.
@@ -218,13 +220,13 @@ Obecnie (domyślnie i w `?v=budowa`): **„Budujesz dom? / Dobierzemy pompę cie
 4. **Obszar serwisu 24 h** – dokładne brzmienie (przypis w sekcji 6). Strona obiecuje, że czas reakcji dla adresu potwierdzamy przy wycenie, więc doradca musi to robić.
 5. **Czas oddzwonienia** → `contactPromise` w `config.js` (jedyna negatywna opinia dotyczyła czekania na ofertę). Imię osoby obsługującej leady (`advisorName`: Witold) jest potwierdzone.
 6. **Igor: rola i cytat.** Na stronie: „Właściciel · projektowanie i wykonawstwo instalacji” (`data-igor-role` w `index.html`) i puenta marki z briefu jako jego cytat. Potrzebna jego akceptacja.
-7. **Opinie** – dodać imiona autorów (za zgodą) i link do wizytówki (`googleReviewsUrl`).
+7. **Opinie** – **brakuje linku do wizytówki Google** (`googleReviewsUrl` pusty: ocena 4,9★ w hero, przy pytaniu i w sekcji opinii nie jest klikalna). Dodać też imiona autorów (za zgodą).
 8. **Zdjęcia** (główny blocker kreatywny):
    - Tło nagłówka to na razie **wizualizacja Daikin** (`assets/img/hero-b.webp`). Docelowo zdjęcie z własnej realizacji nowego domu z jednostką zewnętrzną: podmiana w `styles.css` (`--hero-img` w `.hero__bg`). Sprawdzić, czy materiały producenta można używać w reklamach.
    - Portret Igora: `assets/img/igor.webp` (gotowe).
    - Zdjęcie montera od Daikin Europe **nie jest użyte**: to zdjęcie producenta, nie nasz pracownik, a strona nie może sugerować, że to nasza ekipa.
    - **Realizacja nowego domu** w sekcji opinii: szablon jest w komentarzu HTML (`TODO: realizacja nowego domu`). Zdjęcie, miejscowość, etap, na którym się zgłosili, co dobrano. Tylko prawdziwa realizacja za zgodą inwestora.
-9. **Logo** – w pasku górnym jest tymczasowy znak tekstowy. Podmienić na oficjalne SVG.
+9. **Logo** – jest logo PNG od firmy; docelowo wersja SVG.
 10. **Dotacje.** Stan naborów (Moje Ciepło, Czyste Powietrze, PME2) w dniu publikacji. Dla Mojego Ciepła potwierdzić zapis „wniosek składa się po uruchomieniu pompy” (sekcja dotacji i podziękowanie w quizie).
 11. **Polityka prywatności** – adres potwierdzony; sprawdzić opis przekazywania zahashowanych danych do Google/Meta. Warto dać do przeglądu prawnikowi.
 12. **Filtr zasięgu** – listy prefiksów kodów to przybliżenie. Do uzgodnienia z ekipą (pełne kody lub miejscowości).
@@ -233,7 +235,7 @@ Obecnie (domyślnie i w `?v=budowa`): **„Budujesz dom? / Dobierzemy pompę cie
 
 ## Testy A/B na start
 
-1. **Google:** jawny wariant `?v=budowa` dla fraz o nowym domu vs wejście domyślne.
+1. **Google / Meta (kampanie o nowym domu):** `?v=budowa` (nagłówek o mocy pompy, start od etapu budowy, 6 kroków) vs wejście domyślne (3 sytuacje, 7 kroków). Patrzeć na CR i na odsetek kliknięć „Chodzi o istniejący dom”.
 2. **Meta:** dowód obsługi przy pierwszym pytaniu (`trustLine`) vs bez niego.
 3. Budowa: pytanie o termin wyboru wykonawcy vs bez niego (wpływ na odpad i trafność oceny A).
 4. Długa ścieżka (`quiz.askExtras: true`) vs krótka.

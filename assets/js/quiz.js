@@ -83,10 +83,10 @@
     },
     {
       id: 'buildStage', type: 'single', when: function (a) { return a.situation === 'budowa'; },
-      title: 'Na jakim etapie jest budowa?',
-      hint: 'Pompę najlepiej zaplanować przed instalacjami i wylewkami. Wtedy dobieramy ją pod projekt.',
+      title: function () { return state.preset ? 'Na jakim etapie jest Twoja budowa?' : 'Na jakim etapie jest budowa?'; },
+      hint: function () { return state.preset ? (variant().quizHint || '') : 'Pompę najlepiej zaplanować przed instalacjami i wylewkami. Wtedy dobieramy ją pod projekt.'; },
       options: [
-        { value: 'projekt', label: 'Projekt lub pozwolenie' },
+        { value: 'projekt', label: 'Mam projekt' },
         { value: 'sso', label: 'Stan surowy otwarty' },
         { value: 'ssz', label: 'Stan surowy zamknięty' },
         { value: 'wykonczenie', label: 'Instalacje lub wykończenie' }
@@ -193,7 +193,17 @@
 
   /* ---------- Stan ---------- */
   var state = load() || fresh();
-  function fresh() { return { answers: {}, stepId: 'situation', zone: null, started: false, done: false, outOfArea: false, borderNotice: false, borderAck: false, pendingEventId: null }; }
+  function fresh() {
+    var st = { answers: {}, stepId: 'situation', zone: null, started: false, done: false, outOfArea: false, borderNotice: false, borderAck: false, pendingEventId: null, preset: false };
+    // Kampania jednoznacznie o nowym domu (variant.startSituation): bez pytania o sytuację, od razu etap budowy.
+    var pre = variant().startSituation;
+    if (pre) {
+      st.answers.situation = pre; st.preset = true;
+      var list = STEPS.filter(function (s) { return s.id !== 'situation' && (!s.when || s.when(st.answers)); });
+      st.stepId = list[0].id;
+    }
+    return st;
+  }
   function load() {
     try { var s = JSON.parse(sessionStorage.getItem(STORE_KEY)); return s && s.answers ? s : null; } catch (e) { return null; }
   }
@@ -204,7 +214,7 @@
   // Pytanie o kod pocztowy można wyłączyć (quiz.askPostcode: false) – np. do porównania 1:1 ze starym LP.
   // Wtedy nie ma filtra zasięgu: każdy lead jest konwersją, a dojazd sprawdza doradca w rozmowie.
   function askPostcode() { return !(C.quiz && C.quiz.askPostcode === false); }
-  function activeSteps() { return STEPS.filter(function (s) { return !s.when || s.when(state.answers); }); }
+  function activeSteps() { return STEPS.filter(function (s) { return !(state.preset && s.id === 'situation') && (!s.when || s.when(state.answers)); }); }
 
   /* ---------- Śledzenie ---------- */
   captureTracking();
@@ -355,7 +365,8 @@
 
     html += '<div class="quiz__head">';
     if (idx > 0) html += '<button type="button" class="quiz__back" data-back>' + icon('back') + '<span>Wstecz</span></button>';
-    else html += '<span class="quiz__label mono">Dobór w ok. 2 minuty</span>';
+    else if (state.preset) html += '<button type="button" class="quiz__switch" data-unpreset>Chodzi o istniejący dom</button>';
+    else html += '<span class="quiz__label mono">Kilka pytań · ok. 2 minuty</span>';
     // Łączną liczbę kroków znamy dopiero po wyborze sytuacji (z kodem pocztowym: awaria 5, budowa 7, wymiana 8; bez niego o jeden mniej).
     var known = !!a.situation;
     html += '<span class="quiz__count mono">Krok ' + (idx + 1) + (known ? ' z ' + total : '') + '</span>';
@@ -366,7 +377,7 @@
     html += '<div class="quiz__body">';
     html += '<h2 class="quiz__title" tabindex="-1">' + esc(val(step.title)) + '</h2>';
     if (step.hint) html += '<p class="quiz__hint">' + esc(val(step.hint)) + '</p>';
-    if (step.id === 'situation' && C.trustLine) {
+    if (idx === 0 && C.trustLine) {
       var tl = esc(C.trustLine).replace('★', '<span class="stars" aria-hidden="true">★</span>');
       html += C.googleReviewsUrl
         ? '<a class="quiz__trust" href="' + esc(C.googleReviewsUrl) + '" target="_blank" rel="noopener">' + tl + '</a>'
@@ -540,6 +551,13 @@
   function bind(step) {
     var back = root.querySelector('[data-back]');
     if (back) back.addEventListener('click', goBack);
+    var unp = root.querySelector('[data-unpreset]');
+    if (unp) unp.addEventListener('click', function () {
+      // Z kampanii o budowie trafił ktoś z istniejącym domem: wracamy do pytania o sytuację.
+      state.preset = false; delete state.answers.situation; state.stepId = 'situation';
+      track('quiz_switch_existing_house', {});
+      save(); render(true);
+    });
 
     if (step.type === 'single') {
       var locked = false; // jedno pytanie = jedno przejście (szybkie podwójne kliknięcie nie pomija kroku)
@@ -757,6 +775,7 @@
       score_version: SCORE_VERSION,
       postcode: a.postcode || '',
       region: a.region || '',
+      situation_preset: !!state.preset, // true = kampania o nowym domu, bez pytania o sytuację
       city: a.contact.city || '',
       service_zone: askPostcode() ? state.zone : 'nie_pytano',
       answers: readable,
@@ -847,6 +866,7 @@
       if (situation) {
         if (state.done || state.outOfArea || state.borderNotice) state = fresh();
         state.answers.situation = situation;
+        state.preset = false;
         if (!state.started) { state.started = true; track('quiz_start', { segment: situation, entry: 'section_cta' }); }
         trackStep(stepById('situation'));
         state.stepId = activeSteps()[1].id;

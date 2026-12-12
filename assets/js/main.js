@@ -34,6 +34,7 @@
   }
   var vcfg = variant || {};
   document.documentElement.classList.toggle('v-urgent', !!vcfg.urgentPhone);
+  document.documentElement.classList.toggle('v-case', !!vcfg.heroCase);
 
   // Kolejność kart sytuacji wg wariantu – w kolejności dokumentu (telefon, desktop i klawiatura tak samo).
   var paths = document.querySelector('[data-paths]');
