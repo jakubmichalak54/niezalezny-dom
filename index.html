@@ -72,122 +72,86 @@
       </div>
     </section>
 
-    <!-- 2. Wybór sytuacji + skrócony proces --------------------------------->
-    <!-- Kolejność kart ustawia main.js wg wariantu (pierwsza karta jest wyróżniona). Domyślnie: budowa. -->
-    <section class="section section--cream" aria-labelledby="sit-title">
-      <div class="container">
-        <h2 id="sit-title" class="h2">Budowa, wymiana pieca albo awaria</h2>
-
-        <div class="paths">
-          <article class="path path--lead" data-path="budowa">
-            <p class="path__tag">Nowy dom</p>
-            <h3 class="path__title">Buduję dom</h3>
-            <ul class="ticks">
-              <li>Obliczymy zapotrzebowanie na ciepło z Twojego projektu</li>
-              <li>Ustalimy, co i kiedy przygotować na budowie</li>
-              <li>Montaż i serwis robi nasza ekipa</li>
-            </ul>
-            <div class="path__cta">
-              <button class="btn btn--dark" type="button" data-start-quiz="budowa">Umów rozmowę o doborze</button>
-            </div>
-          </article>
-
-          <article class="path" data-path="modernizacja">
-            <p class="path__tag">Dom już stoi</p>
-            <h3 class="path__title">Piec działa, ale chcę go wymienić</h3>
-            <ul class="ticks">
-              <li>Sprawdzimy, czy Twój dom nadaje się na pompę</li>
-              <li>Pompa Daikin grzeje wodą do 70°C, także na grzejnikach</li>
-              <li>Wniosek o dotację przygotujemy za Ciebie</li>
-            </ul>
-            <div class="path__cta">
-              <button class="btn btn--dark" type="button" data-start-quiz="modernizacja">Umów rozmowę o doborze</button>
-            </div>
-          </article>
-
-          <article class="path" data-path="awaria">
-            <p class="path__tag">Pilna wymiana</p>
-            <h3 class="path__title">Piec się zepsuł, chcę pompę ciepła zamiast niego</h3>
-            <ul class="ticks">
-              <li>Wymiana na pompę ciepła <strong>od 9 dni</strong></li>
-              <li>Dzwonisz prosto do naszego biura w Poznaniu</li>
-              <li>Części Daikin w magazynie w Poznaniu</li>
-            </ul>
-            <div class="path__cta">
-              <a class="btn btn--dark" data-phone-link data-phone-loc="karta_awaria" href="tel:+48732455530">Zadzwoń: <span data-phone>732 455 530</span></a>
-              <button class="btn btn--link" type="button" data-start-quiz="awaria">albo odpowiedz na kilka pytań →</button>
-            </div>
-          </article>
-        </div>
-
-        <div class="flow">
-          <h3 class="flow__title">Jak pracujemy przy nowym domu</h3>
-          <ol class="flow__steps">
-            <li><span class="flow__n">1</span><div><strong>Omówienie projektu i harmonogramu</strong><p>Po kilku pytaniach oddzwania <strong>Witold, nasz doradca</strong>. Rozmawiamy o projekcie, etapie budowy i terminach kolejnych prac.</p></div></li>
-            <li><span class="flow__n">2</span><div><strong>Uzasadnienie doboru i wycena</strong><p>Po analizie projektu pokazujemy, <strong>skąd wzięła się moc pompy</strong>, i przygotowujemy wycenę z wariantami do porównania.</p></div></li>
-            <li><span class="flow__n">3</span><div><strong>Przygotowania, montaż i uruchomienie</strong><p>Ustalamy, co przygotować na budowie, <strong>montujemy własną ekipą</strong> i uruchamiamy pompę jako <span data-daikin-status>Autoryzowany Serwis Daikin</span>.</p></div></li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Igor: inżynier odpowiedzialny za dobór --------------------------->
-    <section class="section section--dark section--igor" aria-labelledby="igor-title">
-      <div class="container split split--igor">
-        <div class="portrait">
-          <div class="portrait__ring" aria-hidden="true"></div>
-          <img class="portrait__img" src="assets/img/igor.webp" alt="mgr inż. Igor Kotwicki, właściciel Niezależnego Domu" width="440" height="440" loading="lazy">
-          <figure class="portrait__card">
-            <blockquote>„Nie sprzedajemy pomp ciepła. Sprzedajemy pewność, że ktoś to policzył, zrobił dobrze i zostanie z Tobą, kiedy coś pójdzie nie tak.”</blockquote>
-            <img class="portrait__sign" src="assets/img/podpis-igor.webp" alt="" width="410" height="122" loading="lazy">
-            <figcaption><strong>mgr inż. Igor Kotwicki</strong><span class="mono" data-igor-role>Właściciel · projektowanie i wykonawstwo instalacji</span></figcaption>
-          </figure>
-        </div>
-
+    <!-- 2. Przykład doboru: Tarnowo Podgórne. Bezpośrednia kontynuacja „pokażemy dlaczego” z nagłówka.
+         Fakty tylko z artykułu firmy: dom ok. 140 m², murowany, podłogówka, dogrzewany garaż, Daikin 4 kW,
+         zasobnik 230 l, montaż w wycenie, umowa podpisana przed montażem (to nie jest wynik po sezonie).
+         Kwoty z wyceny celowo nie podajemy (decyzja: strona na razie bez cen).
+         TODO: dopisać z artykułu liczby z obliczeń (zapotrzebowanie w kW, nazwa modelu, wydajność w temp. projektowej),
+         jeśli artykuł je podaje. Zdjęcie kotłowni pochodzi z innej realizacji firmy. -->
+    <section id="realizacja" class="section section--cream" aria-labelledby="case-title">
+      <div class="container case case--light">
+        <figure class="case__photo">
+          <img src="assets/img/realizacja-kotlownia.webp" alt="Kotłownia po montażu: jednostka wewnętrzna Daikin Altherma z zasobnikiem ciepłej wody" width="900" height="1200" loading="lazy">
+          <figcaption>Jednostka wewnętrzna Daikin z zasobnikiem po montażu (inna realizacja)</figcaption>
+        </figure>
         <div>
-          <h2 id="igor-title" class="h2">Pompy dobiera u nas Igor Kotwicki, inżynier instalacji.</h2>
-          <p class="lead lead--dark">Igor jest właścicielem firmy i od <strong>ponad 20 lat</strong> projektuje i wykonuje instalacje. Niezależny Dom wyrósł z jego pracowni projektowej, dlatego <strong>każda wycena zaczyna się u nas od obliczeń</strong>.</p>
-          <p class="lead lead--dark">Ma <strong>uprawnienia budowlane</strong> i za sobą duże kontrakty: VW Polkowice, ZUS Starołęka, Sąd i Prokuratura w Gdańsku. Trafiają do niego też domy, których <strong>inne firmy nie chciały się podjąć</strong>, np. stare budownictwo i trudne modernizacje.</p>
-          <p class="team__note">W opiniach klienci wymieniają z imienia Igora, Mariusza, Rostisława i Macieja.</p>
+          <p class="case__tag">Przykład doboru · Tarnowo Podgórne</p>
+          <h2 id="case-title" class="h2">Dlaczego do domu 140&nbsp;m² zaproponowaliśmy pompę 4&nbsp;kW?</h2>
+          <p class="lead">Punktem wyjścia był <strong>projekt domu, nie metraż</strong>. Moc pompy padła dopiero wtedy, gdy wiedzieliśmy, ile ciepła ten dom naprawdę potrzebuje.</p>
+
+          <div class="case__cols">
+            <div>
+              <h3 class="case__h3">Co sprawdziliśmy w projekcie</h3>
+              <dl class="checks">
+                <div><dt>Budynek</dt><dd>Dom murowany, ok. 140&nbsp;m². Zapotrzebowanie liczymy z przegród w projekcie, a nie z samej powierzchni.</dd></div>
+                <div><dt>Ogrzewanie</dt><dd>Podłogówka. Pracuje na niskiej temperaturze wody, a przy niej pompa ma lepszą wydajność.</dd></div>
+                <div><dt>Garaż</dt><dd>Jest dogrzewany, więc wlicza się do zapotrzebowania na ciepło.</dd></div>
+                <div><dt>Ciepła woda</dt><dd>Zasobnik 230&nbsp;l w wycenie.</dd></div>
+              </dl>
+            </div>
+            <div>
+              <h3 class="case__h3">Jak uzasadniliśmy wybór modelu</h3>
+              <ul class="ticks ticks--case">
+                <li>Porównaliśmy zapotrzebowanie domu z <strong>wydajnością konkretnego modelu Daikin 4&nbsp;kW w warunkach tego domu</strong>, a nie z mocą z tabliczki.</li>
+                <li>Nie dokładaliśmy mocy „na zapas”. <strong>Za duża pompa kosztuje więcej na starcie</strong> i pracuje nierówno.</li>
+                <li>Inwestorzy dostali wycenę z <strong>pompą 4&nbsp;kW, zasobnikiem i montażem</strong>. Umowę podpisali przed montażem.</li>
+              </ul>
+            </div>
+          </div>
+
+          <blockquote class="case__quote">„Dlaczego pan mi do tego samego domu dał czwórkę, a ktoś inny ósemkę?”</blockquote>
+          <p class="case__quote-note">Z takim pytaniem inwestorzy wracają do nas po zebraniu kilku ofert. Witold odpowiada obliczeniami. Czasem mówi wprost, że <strong>konkurencyjna propozycja też ma sens</strong>.</p>
+
+          <div class="case__actions">
+            <button class="btn btn--primary" type="button" data-start-quiz="budowa">Umów rozmowę o doborze</button>
+            <a class="link" href="https://niezaleznydom.pl/pompa-ciepla-4-kw-do-domu-o-powierzchni-140-m%c2%b2-w-tarnowie-podgornym-jak-doszlismy-do-takiego-doboru/" target="_blank" rel="noopener">Przeczytaj cały opis tego doboru</a>
+          </div>
         </div>
       </div>
-      <figure class="container team-photo">
-        <img src="assets/img/ekipa.webp" alt="Ekipa montażowa Niezależnego Domu przed domem z pompą ciepła Daikin" width="1024" height="447" loading="lazy">
-        <figcaption>Nasza ekipa montażowa. Te same osoby montują u nas od 2019 r.</figcaption>
-      </figure>
     </section>
 
-    <!-- 3. Jak dobieramy ----------------------------------------------------->
-    <section class="section" aria-labelledby="dobor-title">
+    <!-- 3. Od pierwszej rozmowy do wyceny (dawniej „Jak pracujemy” + „Jak liczymy moc”).
+         Tarnowo pokazuje, jak myślimy; ta sekcja mówi klientowi, czego się spodziewać. -->
+    <section class="section" aria-labelledby="proces-title">
       <div class="container split">
         <div>
-          <h2 id="dobor-title" class="h2">Jak liczymy moc pompy</h2>
-          <p class="lead">Najwięcej problemów z pompami ciepła zaczyna się od <strong>doboru „na oko”, z metrażu albo z katalogu</strong>. <strong>Za duża pompa</strong> kosztuje więcej na starcie i pracuje nierówno. <strong>Za mała</strong> dogrzewa się grzałką, a to podbija rachunki.</p>
+          <h2 id="proces-title" class="h2">Od pierwszej rozmowy do wyceny</h2>
+          <p class="lead">Po pytaniach nie zobaczysz od razu mocy ani ceny, bo nikt jeszcze nie przeanalizował Twojego projektu. Tak wygląda droga do wyceny:</p>
 
           <ol class="steps3">
             <li>
               <span class="steps3__n">1</span>
               <div>
-                <h3>Obliczenia zapotrzebowania na ciepło</h3>
-                <p>Liczymy, ile ciepła będzie potrzebował Twój dom: w nowym domu z projektu, w istniejącym z oględzin budynku. <strong>Dopiero z tego wychodzi moc pompy.</strong></p>
+                <h3>Rozmowa z Witoldem</h3>
+                <p>Oddzwania Witold, nasz doradca. Rozmawiacie o projekcie, etapie budowy i terminach kolejnych prac. <strong>Projektu nie musisz wysyłać przed rozmową.</strong></p>
               </div>
             </li>
             <li>
               <span class="steps3__n">2</span>
               <div>
-                <h3>Kilka wariantów do porównania</h3>
-                <p>Pokazujemy możliwe rozwiązania i tłumaczymy, czym się różnią. <strong>Wybierasz Ty.</strong></p>
+                <h3>Analiza projektu</h3>
+                <p>Liczymy zapotrzebowanie domu na ciepło i sprawdzamy, który model Daikin pokryje je w warunkach Twojego domu. <strong>Jeśli wystarczy mniejsza pompa, mówimy to.</strong></p>
               </div>
             </li>
             <li>
               <span class="steps3__n">3</span>
               <div>
-                <h3>Odradzamy przewymiarowanie</h3>
-                <p><strong>Jeśli wystarczy mniejsza pompa, mówimy to.</strong> Jeśli bez docieplenia się nie opłaci, też to od nas usłyszysz.</p>
+                <h3>Wycena z uzasadnieniem doboru</h3>
+                <p>Dostajesz wycenę z wariantami do porównania i wyjaśnienie, <strong>skąd wzięła się moc pompy</strong>. Ustalamy też, co przygotować na budowie przed wylewkami.</p>
               </div>
             </li>
           </ol>
-          <p class="section-cta"><button class="btn btn--primary" type="button" data-start-quiz>Umów rozmowę o doborze</button></p>
+          <p class="section-cta"><button class="btn btn--primary" type="button" data-start-quiz="budowa">Umów rozmowę o doborze</button></p>
         </div>
 
         <aside class="stack">
@@ -203,94 +167,54 @@
       </div>
     </section>
 
-    <!-- Przykład doboru: Tarnowo Podgórne (prawdziwa wycena, opisana na blogu firmy).
-         Fakty tylko z artykułu: dom ok. 140 m², murowany, podłogówka, dogrzewany garaż, Daikin 4&nbsp;kW,
-         zasobnik 230 l, montaż w wycenie, umowa podpisana przed montażem (to nie jest wynik po sezonie).
-         Kwoty z wyceny celowo nie podajemy (decyzja: strona na razie bez cen).
-         Zdjęcie kotłowni pochodzi z innej realizacji firmy. -->
-    <section id="realizacja" class="section section--dark" aria-labelledby="case-title">
-      <div class="container case">
-        <figure class="case__photo">
-          <img src="assets/img/realizacja-kotlownia.webp" alt="Kotłownia po montażu: jednostka wewnętrzna Daikin Altherma z zasobnikiem ciepłej wody" width="900" height="1200" loading="lazy">
-          <figcaption>Jednostka wewnętrzna Daikin z zasobnikiem po montażu (inna realizacja)</figcaption>
-        </figure>
-        <div>
-          <p class="case__tag">Przykład doboru</p>
-          <h2 id="case-title" class="h2">Dlaczego 4&nbsp;kW do domu 140&nbsp;m² w Tarnowie Podgórnym?</h2>
-          <p class="lead lead--dark">Dom murowany, ogrzewanie podłogowe i dogrzewany garaż. Po analizie projektu zaproponowaliśmy <strong>pompę Daikin 4&nbsp;kW</strong> i pokazaliśmy inwestorom, skąd wzięła się ta moc.</p>
-          <blockquote class="case__quote">„Dlaczego pan mi do tego samego domu dał czwórkę, a ktoś inny ósemkę?”</blockquote>
-          <p class="lead lead--dark">Z takim pytaniem inwestorzy wracają do nas po zebraniu kilku ofert. Witold odpowiada obliczeniami: sprawdza <strong>konkretny model i jego wydajność w warunkach danego domu</strong>. Czasem mówi wprost, że konkurencyjna propozycja też ma sens.</p>
-          <dl class="facts facts--case">
-            <div><dt>Dom</dt><dd>Ok. 140 m², murowany, z dogrzewanym garażem</dd></div>
-            <div><dt>Ogrzewanie</dt><dd>Podłogówka</dd></div>
-            <div><dt>Pompa w wycenie</dt><dd>Daikin 4&nbsp;kW z zasobnikiem ciepłej wody 230 l, z montażem</dd></div>
-            <div><dt>Etap</dt><dd>Umowa podpisana przed montażem</dd></div>
-          </dl>
-          <p class="case__more"><a class="link" href="https://niezaleznydom.pl/pompa-ciepla-4-kw-do-domu-o-powierzchni-140-m%c2%b2-w-tarnowie-podgornym-jak-doszlismy-do-takiego-doboru/" target="_blank" rel="noopener">Przeczytaj cały opis tego doboru</a></p>
-          <p class="section-cta"><button class="btn btn--primary" type="button" data-start-quiz="budowa">Umów rozmowę o doborze</button></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Opinie ------------------------------------------------------------>
-    <section class="section section--cream" aria-labelledby="opinie-title">
+    <!-- 4. Kto montuje i serwisuje: ekipa, Igor, własny serwis i opinia o pomocy po montażu.
+         Zastępuje osobne sekcje „Igor”, „Opinie z Google” i „Serwis po montażu”. -->
+    <section class="section section--dark" aria-labelledby="ekipa-title">
       <div class="container">
-        <div class="reviews-head">
-          <div>
-            <h2 id="opinie-title" class="h2">Opinie z Google</h2>
+        <h2 id="ekipa-title" class="h2 h2--wide">Kto montuje pompę i kto ją potem serwisuje?</h2>
+        <p class="lead lead--dark">Montuje <strong>nasza ekipa</strong>, a pompy, które montujemy, <strong>serwisujemy sami</strong>. Gdy coś się dzieje, dzwonisz do ludzi, którzy montowali Twoją instalację.</p>
+
+        <div class="crew">
+          <div class="crew__main">
+            <figure class="team-photo">
+              <img src="assets/img/ekipa.webp" alt="Ekipa montażowa Niezależnego Domu przed domem z pompą ciepła Daikin" width="1024" height="447" loading="lazy">
+              <figcaption>Nasza ekipa montażowa. Te same osoby montują u nas od 2019 r.</figcaption>
+            </figure>
+
+            <div class="igor">
+              <img class="igor__img" src="assets/img/igor.webp" alt="mgr inż. Igor Kotwicki" width="440" height="440" loading="lazy">
+              <div>
+                <p><strong>Igor Kotwicki</strong>, inżynier instalacji i właściciel firmy. Od <strong>ponad 20 lat</strong> projektuje i wykonuje instalacje, ma uprawnienia budowlane. U nas odpowiada za dobór pomp.</p>
+                <p class="igor__note">W opiniach klienci wymieniają z imienia Igora, Mariusza, Rostisława i Macieja.</p>
+              </div>
+            </div>
           </div>
-          <a class="rating" data-reviews-link href="#" target="_blank" rel="noopener">
-            <span class="rating__num">4,9</span>
-            <span class="rating__meta"><span class="stars" aria-hidden="true">★★★★★</span><span>62+ opinii w Google</span></span>
-          </a>
+
+          <div class="crew__side">
+            <figure class="review review--crew">
+              <blockquote>„Wigilia godzina 22 nagle pompa nie działa… Wystarczył jeden telefon do Pana Igora i wszystko super sprawnie załatwione. Kolejny dzień wspaniały Pan Rostisław mimo święta uratował nas.”</blockquote>
+              <figcaption><span class="stars" aria-label="5 na 5">★★★★★</span> Opinia Google</figcaption>
+            </figure>
+            <a class="rating rating--dark" data-reviews-link href="#" target="_blank" rel="noopener">
+              <span class="rating__num">4,9</span>
+              <span class="rating__meta"><span class="stars" aria-hidden="true">★★★★★</span><span>62+ opinii w Google</span></span>
+            </a>
+
+          </div>
         </div>
 
-        <!-- TODO: dodać 1–2 opinie (najlepiej od osób, które budowały dom) i usunąć klasę reviews--3. -->
-        <div class="reviews reviews--3">
-          <figure class="review review--feature">
-            <blockquote>„Trzy lata temu montowali nam pompę ciepła. Do dziś działa bez zarzutu i jest ciepło. (…) miła pani zajmuje się całą dokumentacją.”</blockquote>
-            <figcaption><span class="stars" aria-label="5 na 5">★★★★★</span> Opinia Google</figcaption>
-          </figure>
-
-          <figure class="review review--short">
-            <blockquote>„Rzadko która firma ma takie ludzkie podejście do klienta.”</blockquote>
-            <figcaption><span class="stars" aria-label="5 na 5">★★★★★</span> Opinia Google</figcaption>
-          </figure>
-
-          <figure class="review review--short">
-            <blockquote>„Trafiliśmy w dobre ręce.”</blockquote>
-            <figcaption><span class="stars" aria-label="5 na 5">★★★★★</span> Opinia Google</figcaption>
-          </figure>
-        </div>
-
-        <p class="reviews-note">Zdanie, które pada w naszych opiniach najczęściej: „z czystym sumieniem polecam”.</p>
-      </div>
-    </section>
-
-    <!-- 6. Po montażu ------------------------------------------------------->
-    <section class="section" aria-labelledby="po-title">
-      <div class="container split split--reverse">
-        <div>
-          <h2 id="po-title" class="h2">Serwis po montażu</h2>
-          <p class="lead">Pompy, które montujemy, <strong>serwisujemy sami</strong>. Gdy coś się dzieje, dzwonisz do ludzi, którzy projektowali i montowali Twoją instalację.</p>
-          <figure class="review review--feature review--inline">
-            <blockquote>„Wigilia godzina 22 nagle pompa nie działa… Wystarczył jeden telefon do Pana Igora i wszystko super sprawnie załatwione. Kolejny dzień wspaniały Pan Rostisław mimo święta uratował nas.”</blockquote>
-            <figcaption><span class="stars" aria-label="5 na 5">★★★★★</span> Opinia Google</figcaption>
-          </figure>
-        </div>
-
-        <ul class="care">
+        <ul class="care care--compact care--row">
           <li class="care__item">
             <span class="care__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></span>
             <div><img class="care__brand" src="assets/img/daikin-logo.png" alt="Daikin" width="92" height="20" loading="lazy"><h3 data-daikin-status>Autoryzowany Serwis Daikin</h3><p>Uruchomienie i serwis zgodnie z wymaganiami producenta. <a class="link" data-daikin-locator href="https://www.daikin.pl/pl_pl/Znajdz-dystrybutora-Daikin/594010.html" target="_blank" rel="noopener">Nasz wpis na stronie Daikin</a></p></div>
           </li>
           <li class="care__item">
             <span class="care__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9 12 4l9 5v11H3z"/><path d="M8 20v-6h8v6M8 17h8"/></svg></span>
-            <div><h3>Magazyn części w Poznaniu</h3><p>Najczęściej potrzebne części Daikin <strong>trzymamy na miejscu</strong>, więc serwisant nie czeka, aż przyjdą z centrali.</p></div>
+            <div><h3>Części w Poznaniu</h3><p>Najczęściej potrzebne części Daikin <strong>trzymamy na miejscu</strong>.</p></div>
           </li>
           <li class="care__item">
             <span class="care__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-            <div><h3>Reakcja w 24 h*</h3><p>W obszarze serwisowym wokół Poznania. Dla Twojego adresu potwierdzamy czas reakcji przy wycenie.</p></div>
+            <div><h3>Reakcja w 24 h*</h3><p>W obszarze serwisowym wokół Poznania.</p></div>
           </li>
           <li class="care__item">
             <span class="care__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3"/></svg></span>
@@ -298,58 +222,19 @@
           </li>
           <li class="care__item">
             <span class="care__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
-            <div><h3>Jeden numer</h3><p>Pod <a class="link" data-phone-link href="tel:+48732455530"><span data-phone>732 455 530</span></a> dzwonisz w sprawie wyceny, montażu i serwisu.</p></div>
+            <div><h3>Jeden numer</h3><p>Pod <a class="link" data-phone-link href="tel:+48732455530"><span data-phone>732 455 530</span></a> w sprawie wyceny, montażu i serwisu.</p></div>
           </li>
         </ul>
-      </div>
-      <div class="container">
         <p class="footnote">* Reakcja serwisowa w 24 h dotyczy obszaru serwisowego wokół Poznania. Dla Twojej miejscowości potwierdzimy ją przy wycenie.</p>
       </div>
     </section>
 
-    <!-- 8. Dotacje i finansowanie ------------------------------------------->
-    <section class="section section--cream" aria-labelledby="dotacje-title">
-      <div class="container">
-        <h2 id="dotacje-title" class="h2">Dotacje i finansowanie</h2>
-        <p class="lead lead--narrow">Sprawdzimy, z którego programu możesz skorzystać, <strong>przygotujemy dokumenty i poprowadzimy rozliczenie</strong>.</p>
-
-        <div class="grants">
-          <article class="grant">
-            <p class="grant__tag">Nowe domy</p>
-            <h3>Moje Ciepło</h3>
-            <p class="grant__amount">do 7 tys. zł</p>
-            <p>na powietrzną pompę ciepła w nowym domu, przy spełnieniu warunków. <strong>Wniosek składa się po uruchomieniu pompy</strong>, a nabór jest ograniczony budżetem, więc jego stan sprawdzamy przed montażem.</p>
-          </article>
-          <article class="grant">
-            <p class="grant__tag">Istniejące domy</p>
-            <h3>Czyste Powietrze</h3>
-            <p class="grant__amount">do 35,2 tys. zł</p>
-            <p>na pompę ciepła powietrze-woda, przy spełnieniu warunków programu. Kwota zależy m.in. od poziomu dochodów.</p>
-          </article>
-          <article class="grant">
-            <p class="grant__tag">Magazyny energii</p>
-            <h3>PME2</h3>
-            <p class="grant__amount">do 19 tys. zł</p>
-            <p>To refundacja: najpierw płacisz, a potem odzyskujesz część kosztów.</p>
-          </article>
-          <article class="grant grant--dark">
-            <p class="grant__tag">Finansowanie</p>
-            <h3>Rata zamiast rachunku</h3>
-            <p class="grant__amount">kredyt lub leasing</p>
-            <p>Nie masz gotówki na start? Finansowanie przez współpracującego brokera.</p>
-          </article>
-        </div>
-
-        <p class="footnote">Kwoty dotacji to wartości maksymalne przy spełnieniu warunków programu, a nie gwarancja dofinansowania. Stan na grudzień 2026 r. Przed złożeniem wniosku sprawdzamy aktualne warunki i stan naboru.</p>
-      </div>
-    </section>
-
-    <!-- 10. FAQ --------------------------------------------------------------->
+    <!-- 5. FAQ dla budującego. Dotacja jako jedno z pytań (Moje Ciepło); bez kart o wymianie pieca i magazynach energii. -->
     <section class="section" aria-labelledby="faq-title">
       <div class="container faq-wrap">
         <div>
-          <h2 id="faq-title" class="h2">Pytania, które słyszymy najczęściej</h2>
-          <p class="lead">Nie znalazłeś odpowiedzi? Zadzwoń: <a class="link" data-phone-link href="tel:+48732455530"><span data-phone>732 455 530</span></a>.</p>
+          <h2 id="faq-title" class="h2">Pytania od osób, które budują dom</h2>
+          <p class="lead">Wymieniasz piec w istniejącym domu albo masz awarię? Zadzwoń: <a class="link" data-phone-link href="tel:+48732455530"><span data-phone>732 455 530</span></a>.</p>
         </div>
         <div class="faq">
           <details>
@@ -357,16 +242,20 @@
             <p>Najlepiej <strong>na etapie projektu albo stanu surowego</strong>, zanim powstaną instalacje i wylewki. Wtedy dobór wynika z projektu, a my zdążymy ustalić z Tobą, co przygotować na budowie. Jeśli jesteś już dalej, też się odezwij: sprawdzimy, co zostało zrobione i co trzeba uzgodnić przed montażem.</p>
           </details>
           <details>
-            <summary>Ile kosztuje pompa ciepła do nowego domu?</summary>
-            <p>Cena zależy od mocy pompy, którą liczymy z projektu, od rodzaju jednostki wewnętrznej (np. z wbudowanym zasobnikiem ciepłej wody) i od zakresu prac. Dwa domy o tym samym metrażu mogą potrzebować różnych pomp, dlatego <strong>cenę podajemy po obliczeniach</strong>, w wycenie z wariantami do porównania. W nowym domu część kosztu może pokryć dotacja Moje Ciepło: do 7 tys. zł na powietrzną pompę ciepła przy spełnieniu warunków.</p>
-          </details>
-          <details>
             <summary>Co przygotować do wyceny?</summary>
             <p>Najbardziej przyda się <strong>projekt domu</strong>: rzuty, przekroje i informacja o planowanej instalacji (podłogówka, grzejniki). Jeśli masz projekt instalacji albo charakterystykę energetyczną z projektu, też je przygotuj. <strong>Przed rozmową nie musisz niczego wysyłać</strong> – Witold powie, czego potrzebujemy.</p>
           </details>
           <details>
-            <summary>Co trzeba uzgodnić przed podłogówką i wylewkami?</summary>
+            <summary>Od czego zależy cena pompy ciepła do nowego domu?</summary>
+            <p>Od mocy pompy, którą liczymy z projektu, od rodzaju jednostki wewnętrznej (np. z wbudowanym zasobnikiem ciepłej wody) i od zakresu prac. Dwa domy o tym samym metrażu mogą potrzebować różnych pomp, dlatego <strong>cenę podajemy po obliczeniach</strong>, w wycenie z wariantami do porównania.</p>
+          </details>
+          <details>
+            <summary>Co trzeba ustalić przed podłogówką i wylewkami?</summary>
             <p>Przede wszystkim układ ogrzewania podłogowego, miejsce na jednostkę wewnętrzną i zasobnik ciepłej wody, przejścia przez ścianę do jednostki zewnętrznej i zasilanie elektryczne. Ustalamy to w projekcie ogrzewania, <strong>zanim wejdą wylewki</strong>. Z pozostałymi wykonawcami uzgadniamy, co i kiedy musi być gotowe, żeby montaż nie blokował kolejnych prac.</p>
+          </details>
+          <details>
+            <summary>Czy dostanę dotację do pompy ciepła w nowym domu?</summary>
+            <p>W nowym domu możesz skorzystać z programu <strong>Moje Ciepło: do 7 tys. zł</strong> na powietrzną pompę ciepła, przy spełnieniu warunków programu. Wniosek składa się po uruchomieniu pompy, a nabór jest ograniczony budżetem, więc jego stan sprawdzamy przed montażem. <strong>Przygotujemy dokumenty i poprowadzimy rozliczenie.</strong> Kwota to wartość maksymalna, a nie gwarancja dofinansowania (stan na grudzień 2026 r.).</p>
           </details>
           <details>
             <summary>Skąd mam wiedzieć, że pompa nie będzie za duża?</summary>
@@ -385,30 +274,14 @@
             <p>Sprawdzamy to przy doborze, zanim przygotujemy ofertę. W nowym domu najłatwiej <strong>uwzględnić pompę już we wniosku o przyłącze</strong>. Jeśli trzeba zwiększyć moc przyłączeniową, powiemy o tym od razu.</p>
           </details>
           <details>
-            <summary>Czy pomożecie z dotacją?</summary>
-            <p>Tak. <strong>Przygotowujemy dokumenty i prowadzimy rozliczenie</strong> w programach Moje Ciepło (nowe domy), Czyste Powietrze (istniejące domy) i PME2 (magazyny energii). Kwoty zależą od spełnienia warunków programu, więc zawsze sprawdzamy je dla Twojej sytuacji.</p>
-          </details>
-          <details>
             <summary>Czy zamontujecie pompę, którą już kupiłem, albo innej marki?</summary>
             <p>Nie. Projektujemy, montujemy i serwisujemy <strong>wyłącznie pompy Daikin</strong>, w komplecie z projektem. Dzięki temu odpowiadamy za całość, od obliczeń po serwis.</p>
-          </details>
-          <details>
-            <summary>Mam grzejniki w starym domu. Czy muszę robić podłogówkę?</summary>
-            <p>Nie zawsze. Pompy Daikin do grzejników grzeją <strong>wodą do 70°C</strong>, więc często można przejść na pompę bez zrywania podłóg. Czy Twoje grzejniki wystarczą, sprawdzimy w obliczeniach.</p>
-          </details>
-          <details>
-            <summary>Mam gaz albo inny kocioł. Czy wymiana na pompę się opłaci?</summary>
-            <p>Zależy od domu, dlatego <strong>najpierw liczymy</strong>. Ceny gazu ostatnio spadły, ale prognozy wskazują, że po wejściu unijnego systemu ETS2 koszty paliw kopalnych mogą rosnąć. Od 2027 r. program Czyste Powietrze wśród źródeł elektrycznych wspiera tylko pompy ciepła, a kotły gazowe nie dostaną dotacji. W słabo ocieplonym domu odpowiedź bywa inna: „najpierw docieplenie, potem pompa”. Wtedy usłyszysz to od nas przed wyceną.</p>
-          </details>
-          <details>
-            <summary>Piec się zepsuł. Jak szybko możecie go wymienić?</summary>
-            <p>Wymiana pieca na pompę ciepła przy awarii trwa w najkrótszym wariancie od 9 dni. Przy awarii <strong>nie wypełniaj formularza, tylko zadzwoń</strong>: <a class="link" data-phone-link href="tel:+48732455530"><span data-phone>732 455 530</span></a>.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- 11. Końcowe CTA + obszar działania ----------------------------------->
+    <!-- 6. Końcowe CTA: zaproszenie, telefon i krótko o zasięgu („czy do mnie dojadą?”). Bez liczb B2B. -->
     <section class="section section--dark" aria-labelledby="final-title">
       <div class="container split split--final">
         <div>
@@ -419,9 +292,7 @@
             <a class="btn btn--ghost btn--lg" data-phone-link href="tel:+48732455530">Zadzwoń: <span data-phone>732 455 530</span></a>
           </div>
           <dl class="facts">
-            <div><dt>Zasięg</dt><dd>Wielkopolska. Realizacje do ok. 150 km, czyli ok. 2 h dojazdu od Poznania.</dd></div>
-            <div><dt>Salon</dt><dd><span data-company-address>ul. Jana Henryka Dąbrowskiego 529A, Poznań</span>. Możesz tu posłuchać pracującej pompy.</dd></div>
-            <div><dt>B2B</dt><dd>240+ realizacji dla firm, 18 wspólnot w opiece, projekt 16 pomp ciepła dla dewelopera pod Poznaniem.</dd></div>
+            <div><dt>Zasięg</dt><dd>Poznań i Wielkopolska: dojeżdżamy do ok. 150 km, czyli ok. 2 h od Poznania. Dla Twojego adresu potwierdzimy to w pierwszej rozmowie.</dd></div>
           </dl>
         </div>
 
@@ -486,7 +357,6 @@
     </a>
   </div>
 
-  <!-- main.js przed quiz.js: ustala wariant wejścia, z którego korzysta quiz (kolejność odpowiedzi, zapowiedź kontaktu). -->
   <script src="assets/js/main.js"></script>
   <script src="assets/js/quiz.js"></script>
 </body>

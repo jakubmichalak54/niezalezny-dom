@@ -907,8 +907,10 @@
   /* ---------- API dla przycisków na stronie ---------- */
   window.NDQuiz = {
     start: function (situation) {
-      if (situation) {
-        if (state.done || state.outOfArea || state.borderNotice) state = fresh();
+      if (state.done || state.outOfArea || state.borderNotice) state = fresh();
+      // Ta sama ścieżka co obecna (np. przycisk „budowa” na stronie dla budujących): nie cofamy klienta
+      // do pierwszego pytania i nie zmieniamy licznika kroków, tylko przewijamy do quizu.
+      if (situation && state.answers.situation !== situation) {
         state.answers.situation = situation;
         state.preset = false;
         if (!state.started) { state.started = true; track('quiz_start', { segment: situation, entry: 'section_cta' }); }
