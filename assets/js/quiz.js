@@ -447,24 +447,31 @@
     if (a.situation === 'awaria') return who + ' oddzwoni w sprawie awarii pieca';
     return who + ' oddzwoni w sprawie Twojego domu';
   }
+  // Zasada: najpierw aktualna ścieżka klienta (activeAnswers), potem PIERWSZY pasujący wiersz, zawsze jeden komunikat.
+  // Kolejność wierszy = kolejność w docs/kontakt-zdania.md. „Podłogówka i grzejniki” liczy się jako podłogówka;
+  // „Nie wiem” o ogrzewaniu to nie deklaracja braku podłogówki, więc daje ogólne zdanie dla etapu.
+  var CONTACT_RULES = [
+    { when: function (a) { return a.situation === 'budowa' && a.buildStage === 'wykonczenie'; },
+      line: function () { return 'Omówicie, co jest już gotowe i co trzeba jeszcze uzgodnić przed montażem pompy.'; } },
+    { when: function (a) { return a.situation === 'budowa' && ['projekt', 'sso', 'ssz'].indexOf(a.buildStage) > -1 && (a.emitters === 'podlogowka' || a.emitters === 'oba'); },
+      line: function () { return 'Omówicie, co przygotować pod pompę i podłogówkę przed wylewkami. Projektu nie musisz teraz wysyłać.'; } },
+    { when: function (a) { return a.situation === 'budowa' && a.buildStage === 'projekt'; },
+      line: function (who) { return who + ' podpowie, które części projektu przydadzą się do wyceny. Nie musisz ich teraz wysyłać.'; } },
+    { when: function (a) { return a.situation === 'budowa' && (a.buildStage === 'sso' || a.buildStage === 'ssz'); },
+      line: function () { return 'Omówicie, co przygotować pod pompę na kolejnym etapie budowy.'; } },
+    { when: function (a) { return a.situation === 'modernizacja' && (a.insulation === 'nieocieplony' || a.insulation === 'czesciowo'); },
+      line: function () { return 'Porozmawiacie o ociepleniu domu i o tym, co warto sprawdzić przed decyzją o wymianie pieca.'; } },
+    { when: function (a) { return a.situation === 'modernizacja' && (a.emitters === 'grzejniki' || a.emitters === 'oba'); },
+      line: function (who) { return who + ' wyjaśni, jak ocenimy, czy Twoje obecne grzejniki nadają się do pracy z pompą ciepła.'; } },
+    // Awaria: bez obietnicy terminu; przycisk „Zadzwoń” zostaje nad formularzem.
+    { when: function (a) { return a.situation === 'awaria'; },
+      line: function () { return 'Omówicie, co można zrobić po awarii i jaki termin wymiany wchodzi w grę.'; } }
+  ];
   function contactLine(a) {
     var who = advisor();
-    var floor = a.emitters === 'podlogowka' || a.emitters === 'oba';
-    var radiators = a.emitters === 'grzejniki' || a.emitters === 'oba';
-    if (a.situation === 'budowa') {
-      var st = a.buildStage;
-      if (st === 'wykonczenie') return 'Omówicie, co jest już gotowe i co trzeba jeszcze uzgodnić przed montażem pompy.';
-      // Podłogówka przed wylewkami (projekt i stan surowy) – najważniejsza rzecz do uzgodnienia.
-      if (floor && (st === 'projekt' || st === 'sso' || st === 'ssz')) return 'Omówicie, co przygotować pod pompę i podłogówkę przed wylewkami. Projektu nie musisz teraz wysyłać.';
-      if (st === 'projekt') return who + ' podpowie, które części projektu przydadzą się do wyceny. Nie musisz ich teraz wysyłać.';
-      if (st === 'sso' || st === 'ssz') return 'Omówicie, co przygotować pod pompę na kolejnym etapie budowy.';
+    for (var i = 0; i < CONTACT_RULES.length; i++) {
+      if (CONTACT_RULES[i].when(a)) return CONTACT_RULES[i].line(who);
     }
-    if (a.situation === 'modernizacja') {
-      if (a.insulation === 'nieocieplony' || a.insulation === 'czesciowo') return 'Porozmawiacie o ociepleniu domu i o tym, co warto sprawdzić przed decyzją o wymianie pieca.';
-      if (radiators) return who + ' wyjaśni, jak sprawdzimy, czy obecne grzejniki sprawdzą się z pompą ciepła.';
-    }
-    // Awaria: bez obietnicy terminu; przycisk „Zadzwoń” zostaje nad formularzem.
-    if (a.situation === 'awaria') return 'Omówicie, co można zrobić po awarii i jaki termin wymiany wchodzi w grę.';
     return who + ' omówi z Tobą kolejne kroki i powie, czego potrzebujemy do wyceny.';
   }
 

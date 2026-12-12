@@ -11,7 +11,7 @@ const S={
  ss:'Omówicie, co przygotować pod pompę na kolejnym etapie budowy.',
  wyk:'Omówicie, co jest już gotowe i co trzeba jeszcze uzgodnić przed montażem pompy.',
  ociep:'Porozmawiacie o ociepleniu domu i o tym, co warto sprawdzić przed decyzją o wymianie pieca.',
- grz:W+' wyjaśni, jak sprawdzimy, czy obecne grzejniki sprawdzą się z pompą ciepła.',
+ grz:W+' wyjaśni, jak ocenimy, czy Twoje obecne grzejniki nadają się do pracy z pompą ciepła.',
  aw:'Omówicie, co można zrobić po awarii i jaki termin wymiany wchodzi w grę.',
  fb:W+' omówi z Tobą kolejne kroki i powie, czego potrzebujemy do wyceny.'};
 // steps: lista kliknięć; 'SW' = Chodzi o istniejący dom; 'BACK' = wstecz
@@ -27,6 +27,12 @@ const cases=[
  ['wymiana + ocieplony + grzejniki',['SW','modernizacja','gaz','150-200','ocieplony','grzejniki','asap','wielkopolska'],T.m,S.grz],
  ['wymiana + ocieplony + podłogówka (brak reguły)',['SW','modernizacja','gaz','150-200','ocieplony','podlogowka','asap','wielkopolska'],T.m,S.fb],
  ['wymiana + nie wiem + nie wiem',['SW','modernizacja','gaz','150-200','nie-wiem','nie-wiem','asap','wielkopolska'],T.m,S.fb],
+ ['budowa + projekt + nie wiem (ogólne dla projektu)',['projekt','150-200','nie-wiem','m1','wielkopolska'],T.b,S.proj],
+ ['budowa + SSO + nie wiem (ogólne dla SSO)',['sso','150-200','nie-wiem','m1','wielkopolska'],T.b,S.ss],
+ ['budowa + wykończenie + podłogówka i grzejniki',['wykonczenie','150-200','oba','m1','wielkopolska'],T.b,S.wyk],
+ ['wymiana + częściowo + grzejniki (ocieplenie wygrywa)',['SW','modernizacja','gaz','150-200','czesciowo','grzejniki','asap','wielkopolska'],T.m,S.ociep],
+ ['wymiana + ocieplony + podłogówka i grzejniki',['SW','modernizacja','gaz','150-200','ocieplony','oba','asap','wielkopolska'],T.m,S.grz],
+ ['wymiana + ocieplony + nie wiem (ogólne)',['SW','modernizacja','gaz','150-200','ocieplony','nie-wiem','asap','wielkopolska'],T.m,S.fb],
  ['awaria',['SW','awaria','gaz','150-200','inne'],T.a,S.aw],
  // budowa -> wstecz do początku -> awaria: bez budowy i projektu
  ['budowa → wstecz → istniejący dom → awaria',['projekt','150-200','podlogowka','m1','BACK','BACK','BACK','BACK','SW','awaria','gaz','150-200','inne'],T.a,S.aw],
