@@ -47,7 +47,7 @@ window.ND_CONFIG = {
   daikinUrl: 'https://www.daikin.pl/',
 
   // Kto oddzwania do leadów – brief: obsługa leadów to jedna osoba.
-  advisorName: 'Witek', // TODO: potwierdzić
+  advisorName: 'Witold',
   // Realne oczekiwanie co do czasu kontaktu (jedyna negatywna opinia dotyczyła czekania na ofertę).
   // TODO: wpisać realny czas, np. "Dzwonimy w ciągu 1 dnia roboczego."
   contactPromise: 'Dzwonimy w godzinach pracy biura.',
@@ -91,31 +91,31 @@ window.ND_CONFIG = {
     default: {
       h1: 'Budujesz dom?',
       h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
-      lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i późniejszy serwis prowadzi nasz zespół.',
+      lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i serwis w Poznaniu i okolicach prowadzi nasz zespół.',
       order: ['budowa', 'modernizacja', 'awaria'],
-      quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby omówić etap budowy i ustalić, czego potrzebujemy do wyceny.'
+      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby omówić etap budowy i to, czego potrzebujemy do wyceny.'
     },
     budowa: {
       match: /budow|buduj|nowy dom|nowego domu|nowym domu|dom w budowie|projekt/i,
       h1: 'Budujesz dom?',
       h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
-      lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i późniejszy serwis prowadzi nasz zespół.',
+      lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i serwis w Poznaniu i okolicach prowadzi nasz zespół.',
       order: ['budowa', 'modernizacja', 'awaria'],
-      quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby omówić etap budowy i ustalić, czego potrzebujemy do wyceny.'
+      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby omówić etap budowy i to, czego potrzebujemy do wyceny.'
     },
     modernizacja: {
       match: /piec|wymian|modern|kocio[lł]|wegl|węgl|gaz/i,
       h1: 'Wymiana pieca na pompę ciepła.',
       h1Accent: 'Także w starszym domu z grzejnikami.',
-      lead: 'Liczymy zapotrzebowanie domu na ciepło i sprawdzamy Twoje grzejniki. Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną. Wniosek o dotację przygotujemy za Ciebie.',
+      lead: 'Liczymy zapotrzebowanie domu na ciepło i sprawdzamy Twoje grzejniki. Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną. Działamy w Poznaniu i okolicach.',
       order: ['modernizacja', 'awaria', 'budowa'],
-      quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny.'
+      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny.'
     },
     awaria: {
       match: /awari|zepsu|pad[lł]|nie dzia|pilna|pilnie/i,
       h1: 'Piec padł? Wymiana na pompę ciepła od 9 dni.',
       h1Accent: 'Dzwonisz prosto do nas, do Poznania.',
-      lead: 'Przy awarii skracamy wszystko do minimum: krótki quiz albo od razu telefon. Własne ekipy, części Daikin na miejscu w Poznaniu.',
+      lead: 'Przy awarii skracamy wszystko do minimum: kilka pytań albo od razu telefon. Własne ekipy, części Daikin na miejscu w Poznaniu.',
       order: ['awaria', 'modernizacja', 'budowa'],
       quizHint: 'Kilka pytań i oddzwonimy. Jeśli w domu jest już zimno, zadzwoń od razu.',
       urgentPhone: true
@@ -124,9 +124,9 @@ window.ND_CONFIG = {
       match: /daikin|altherma/i,
       h1: 'Pompy ciepła Daikin Altherma z montażem i serwisem.',
       h1Accent: '{status} z magazynem części w Poznaniu.',
-      lead: 'Montujemy wyłącznie Daikin. Model dobieramy z obliczeń zapotrzebowania na ciepło, montujemy własną ekipą i sami serwisujemy.',
+      lead: 'Montujemy wyłącznie Daikin. Model dobieramy z obliczeń zapotrzebowania na ciepło, montujemy własną ekipą w Poznaniu i okolicach, a potem sami serwisujemy.',
       order: ['budowa', 'modernizacja', 'awaria'],
-      quizHint: 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, czego potrzebujemy do wyceny.'
+      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby ustalić, czego potrzebujemy do wyceny.'
     }
   }
 };

@@ -51,12 +51,12 @@
     {
       id: 'situation', type: 'single',
       title: 'Od czego zaczynamy?',
-      hint: function () { return variant().quizHint || 'Po kilku pytaniach doradca oddzwoni, żeby ustalić, czego potrzebujemy do wyceny.'; },
+      hint: function () { return variant().quizHint || 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby ustalić, czego potrzebujemy do wyceny.'; },
       // Kolejność odpowiedzi zależy od wariantu wejścia (config.variants[*].order); domyślnie budowa pierwsza.
       options: [
-        { value: 'budowa', label: 'Buduję dom i wybieram ogrzewanie', sub: 'Mam projekt lub jestem w trakcie budowy', icon: 'build' },
-        { value: 'modernizacja', label: 'Chcę wymienić stary piec', sub: 'Dom już stoi, piec jeszcze działa', icon: 'swap' },
-        { value: 'awaria', label: 'Chcę wymienić zepsuty piec na pompę ciepła', sub: 'Potrzebuję ciepła szybko', icon: 'alert' }
+        { value: 'budowa', label: 'Buduję dom', sub: 'Mam projekt lub budowa już trwa', icon: 'build' },
+        { value: 'modernizacja', label: 'Piec działa, ale chcę go wymienić', sub: 'Dom już stoi', icon: 'swap' },
+        { value: 'awaria', label: 'Piec się zepsuł, chcę pompę ciepła zamiast niego', sub: 'Potrzebuję ciepła szybko', icon: 'alert' }
       ]
     },
     {
@@ -98,7 +98,7 @@
       hint: function (a) {
         return a.situation === 'budowa'
           ? 'Przedziały pomagają przygotować rozmowę. Moc wynika później z obliczeń zapotrzebowania na ciepło.'
-          : 'Metraż to tylko punkt wyjścia. Moc i tak policzymy z obliczeń zapotrzebowania na ciepło (OZC).';
+          : 'Metraż to tylko punkt wyjścia. Moc i tak policzymy z obliczeń zapotrzebowania domu na ciepło.';
       },
       options: [
         { value: 'do100', label: 'do 100 m²' },
@@ -126,7 +126,7 @@
       hint: function (a) {
         return a.situation === 'budowa'
           ? 'Od instalacji zależy temperatura wody, a więc dobór i koszt pracy pompy.'
-          : 'Przy grzejnikach sprawdzimy, czy wystarczy Daikin Altherma 3 H HT, która grzeje wodą do 70°C bez zrywania podłóg.';
+          : 'Przy grzejnikach sprawdzimy, czy wystarczy pompa Daikin grzejąca wodą do 70°C, bez zrywania podłóg.';
       },
       options: [
         { value: 'grzejniki', label: 'Grzejniki', icon: 'radiator' },
@@ -292,9 +292,9 @@
       else if (a.emitters === 'grzejniki') out.push({ t: 'Grzejniki', d: 'Omówimy, jak dobrać grzejniki razem z pompą w projekcie ogrzewania.' });
       else if (a.emitters === 'nie-wiem') out.push({ t: 'Instalacja do wyboru', d: 'Omówimy warianty: podłogówkę, grzejniki albo połączenie obu, i co każdy z nich oznacza dla doboru pompy.' });
     } else if (a.emitters === 'grzejniki' || a.emitters === 'oba') {
-      out.push({ t: 'Grzejniki nie przekreślają pompy', d: 'Sprawdzimy, czy wystarczy Daikin Altherma 3 H HT, która grzeje wodą do 70°C i często działa bez zrywania podłóg.' });
+      out.push({ t: 'Grzejniki nie przekreślają pompy', d: 'Sprawdzimy, czy wystarczy pompa Daikin grzejąca wodą do 70°C. Często działa bez zrywania podłóg.' });
     } else if (a.emitters === 'podlogowka') {
-      out.push({ t: 'Podłogówka to dobry punkt wyjścia', d: 'Niska temperatura wody sprzyja pracy pompy. Dobór i tak policzymy z OZC, a nie z metrażu.' });
+      out.push({ t: 'Podłogówka to dobry punkt wyjścia', d: 'Niska temperatura wody sprzyja pracy pompy. Moc i tak policzymy z obliczeń, nie z metrażu.' });
     }
     if (a.insulation === 'nieocieplony' || a.insulation === 'czesciowo') {
       out.push({ t: 'Uczciwie o ociepleniu', d: 'W słabo ocieplonym domu pompa może się nie opłacić bez docieplenia. Na miejscu powiemy wprost, od czego zacząć.' });
@@ -326,7 +326,7 @@
         'Uzgodnienie przygotowań na budowie, montaż i uruchomienie pompy.'];
     }
     return ['Rozmowa, w której potwierdzimy Twoje odpowiedzi i ustalimy termin wizyty.',
-      'Oględziny domu i obliczenia zapotrzebowania na ciepło (OZC). Dopiero wtedy dobieramy moc.',
+      'Oględziny domu i obliczenia zapotrzebowania na ciepło. Dopiero wtedy dobieramy moc.',
       'Warianty i oferta bez presji. Decyzja należy do Ciebie.'];
   }
 
@@ -386,7 +386,6 @@
       });
       html += '</div>';
       if (multi) html += '<button type="button" class="btn btn--primary btn--block quiz__next" data-next>' + ((cur || []).length ? 'Dalej' : 'Pomiń') + '</button>';
-      if (step.id === 'situation') html += '<p class="quiz__foot">Bez zobowiązań · Bez call center · Oddzwania doradca, nie handlowiec</p>';
     }
 
     if (step.type === 'postcode') {
@@ -424,20 +423,14 @@
       h += '</ul>';
     }
     if (urgent) {
-      h += '<a class="btn btn--dark btn--block quiz__call" data-phone-loc="quiz_kontakt_awaria" href="' + esc(C.phoneHref || 'tel:+48534614455') + '">' + icon('phone', 'ico') + ' Pilne? Zadzwoń teraz: ' + esc(C.phone) + '</a>';
+      h += '<a class="btn btn--dark btn--block quiz__call" data-phone-loc="quiz_kontakt_awaria" href="' + esc(C.phoneHref || 'tel:+48534614455') + '">' + icon('phone', 'ico') + ' <span>Pilne? Zadzwoń: <span class="nowrap">' + esc(C.phone) + '</span></span></a>';
       h += '<p class="quiz__or mono">albo zostaw numer, a oddzwonimy</p>';
     }
     h += '<form class="contact" data-contact novalidate>';
-    h += field('name', 'Imię', 'text', c.name, 'given-name', 'Jak mamy się do Ciebie zwracać?');
+    h += field('name', 'Imię', 'text', c.name, 'given-name', '');
     if (border) h += field('city', 'Miejscowość', 'text', c.city, 'address-level2', 'Żeby sprawdzić dojazd przed rozmową.');
-    h += field('phone', 'Telefon', 'tel', c.phone, 'tel', 'Oddzwonimy raz, żeby umówić dobór. Bez telemarketingu.', '+48 ');
-    h += field('email', 'E-mail (opcjonalnie)', 'email', c.email, 'email', 'Wyślemy podsumowanie Twoich odpowiedzi.');
-    h += '<fieldset class="when"><legend class="field__label">Kiedy najlepiej dzwonić?</legend><div class="when__row">';
-    [['rano', 'Rano'], ['popoludnie', 'Po południu'], ['obojetnie', 'Obojętnie']].forEach(function (o) {
-      var on = (c.when || 'obojetnie') === o[0];
-      h += '<label class="chip-radio"><input type="radio" name="when" value="' + o[0] + '"' + (on ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
-    });
-    h += '</div></fieldset>';
+    h += field('phone', 'Telefon', 'tel', c.phone, 'tel', 'Oddzwoni Witold, nasz doradca, żeby omówić dobór.', '+48 ');
+    h += field('email', 'E-mail (opcjonalnie)', 'email', c.email, 'email', 'Jeśli wolisz kontakt mailowy.');
     // Zgoda na kontakt telefoniczny w sprawie zapytania – wymagana i zawsze widoczna (decyzja firmy).
     // Jedna, wymagana i widoczna zgoda (decyzja firmy). Link do polityki prywatności w jej treści.
     h += '<label class="check check--req"><input type="checkbox" id="nd-contact_phone" name="contact_phone"' + (c.contactConsent ? ' checked' : '') + ' aria-describedby="nd-contact_phone-err"><span>' + esc(CONTACT_CONSENT) + ' <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</span></label>';
@@ -454,8 +447,8 @@
     return '<div class="field"><label class="field__label" for="' + id + '">' + label + '</label>' +
       '<input class="input" id="' + id + '" name="' + name + '" type="' + type + '" autocomplete="' + ac + '"' +
       (type === 'tel' ? ' inputmode="tel"' : '') + (placeholder ? ' placeholder="' + placeholder + '"' : '') +
-      ' value="' + esc(value || '') + '" aria-describedby="' + id + '-help ' + id + '-err">' +
-      '<p class="field__help" id="' + id + '-help">' + help + '</p><p class="field__err" id="' + id + '-err" role="alert"></p></div>';
+      ' value="' + esc(value || '') + '" aria-describedby="' + (help ? id + '-help ' : '') + id + '-err">' +
+      (help ? '<p class="field__help" id="' + id + '-help">' + help + '</p>' : '') + '<p class="field__err" id="' + id + '-err" role="alert"></p></div>';
   }
   var CONTACT_CONSENT = 'Zgadzam się na kontakt telefoniczny i mailowy.';
 
@@ -719,8 +712,7 @@
       phone: form.elements.phone.value.trim(),
       email: form.elements.email.value.trim(),
       city: form.elements.city ? form.elements.city.value.trim() : '',
-      contactConsent: !!(form.elements.contact_phone && form.elements.contact_phone.checked),
-      when: (form.querySelector('input[name="when"]:checked') || {}).value || 'obojetnie'
+      contactConsent: !!(form.elements.contact_phone && form.elements.contact_phone.checked)
     };
     save();
   }
@@ -762,8 +754,7 @@
       contact: {
         name: a.contact.name,
         phone: normPhone(a.contact.phone),
-        email: a.contact.email || '',
-        preferred_time: a.contact.when
+        email: a.contact.email || ''
       },
       consents: {
         legal_basis_contact: 'art. 6 ust. 1 lit. b RODO',

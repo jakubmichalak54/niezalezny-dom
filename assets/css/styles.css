@@ -204,13 +204,6 @@ a.quiz__trust:hover { text-decoration: underline; }
 .quiz__call { margin-top: 16px; }
 .quiz__or { text-align: center; font-size: .88rem; color: var(--muted); margin-top: 12px; }
 
-.when { border: 0; padding: 0; margin: 14px 0 0; }
-.when__row { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip-radio { position: relative; }
-.chip-radio input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.chip-radio span { display: inline-block; padding: 9px 14px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; font-size: .92rem; font-weight: 600; }
-.chip-radio input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--cream); }
-.chip-radio input:focus-visible + span { outline: 3px solid var(--lime-deep); outline-offset: 2px; }
 
 .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; line-height: 1.4; }
 .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ink); flex: none; }
@@ -498,3 +491,4 @@ a.rating[href]:hover { border-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+.nowrap{white-space:nowrap}

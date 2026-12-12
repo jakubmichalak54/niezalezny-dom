@@ -37,7 +37,7 @@ Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontak
 | 5 | Opinie z Google | Pełne cytaty, bez dopisanych nagłówków. Miejsce na realizację nowego domu (szablon w komentarzu HTML) |
 | 6 | Serwis po montażu | Historia z Wigilii, serwis Daikin, magazyn części, 24 h z zastrzeżeniem obszaru, jeden numer |
 | 7 | Dotacje i finansowanie | Moje Ciepło pierwsze (wniosek po uruchomieniu pompy), potem Czyste Powietrze i PME2 |
-| 8 | FAQ | Najpierw pytania inwestora. Obawy z briefu (za duża pompa, kto montuje, mróz, dotacja) są tu jako zwykłe pytania |
+| 8 | FAQ (13 pytań) | Najpierw pytania inwestora, w tym „Ile kosztuje pompa ciepła do nowego domu?” (bez kwot: od czego zależy cena i kiedy ją podajemy). Pytania o stare domy na końcu |
 | 9 | Finał + mapa zasięgu | „Masz projekt albo budowa już ruszyła?” i przycisk „Zacznij dobór do nowego domu” |
 
 **Styl tekstu** (żeby strona nie brzmiała jak szablon): bez etykiet nad nagłówkami, bez dwukolorowych puent (limonkowy akcent tylko w hero), bez konstrukcji „X, nie Y” i zapewnień o własnej szczerości, każdy dowód (4,9★/142, od 2019, status Daikin) w 1–2 miejscach. Opinie cytujemy w całości, bez dopisanych nagłówków. JetBrains Mono tylko w quizie, w pasku górnym i na mapie.
@@ -67,7 +67,9 @@ Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy,
 
 Świadome decyzje:
 - **Bez cen i bez mocy „z metrażu”.** Brief: cen na stronie nie ma, a podawanie kW z metrażu przeczyłoby przekazowi „dobór z obliczeń”. Wynik quizu to wnioski i następne kroki.
-- **Kafelek awarii nazywa usługę:** „Chcę wymienić zepsuty piec na pompę ciepła”, żeby nie zgłaszały się osoby szukające naprawy kotła.
+- **Odpowiedzi w 1. pytaniu różnią się od pierwszych słów:** „Buduję dom”, „Piec działa, ale chcę go wymienić”, „Piec się zepsuł, chcę pompę ciepła zamiast niego”. Kafelek awarii nazywa usługę, żeby nie zgłaszały się osoby szukające naprawy kotła. Karty pod hero mają te same nazwy.
+- **Jedna nazwa akcji:** każdy przycisk, który otwiera pytania, to „Zacznij dobór” (w finale „Zacznij dobór do nowego domu”). Na stronie nie używamy słowa „quiz”.
+- **Formularz kontaktu:** imię, telefon, e-mail (opcjonalnie) i jedna zgoda. Bez pola „Kiedy dzwonić”. Strona niczego nie wysyła klientowi: po formularzu oddzwania Witold (`advisorName`).
 - **Pytanie o dodatki (PV, raty, cisza) jest domyślnie wyłączone.** Doradca porusza te tematy w rozmowie. Włącz je (`quiz.askExtras`) do testu A/B długiej ścieżki.
 - **Jedna zgoda w formularzu, wymagana i widoczna:** „Zgadzam się na kontakt telefoniczny i mailowy. Polityka prywatności.” (link z `privacyUrl`). Bez niej formularz się nie wyśle. W payloadzie `consents.contact` z treścią zgody. Zgód marketingowych nie zbieramy.
 - **Jedno przejście na pytanie:** szybkie podwójne kliknięcie nie pomija kroku. Wysłanie formularza wymaga sprawdzonego kodu pocztowego.
@@ -124,7 +126,7 @@ Ustaw `leadEndpoint` w `config.js` (webhook Make/Zapier, CRM, własne API). Quiz
   "postcode": "62-020", "city": "", "service_zone": "in",
   "answers": { "situation": "Chcę wymienić stary piec", "heating": "Węgiel lub drewno", "...": "..." },
   "answers_raw": { "...": "..." },
-  "contact": { "name": "Jan", "phone": "+48600123456", "email": "", "preferred_time": "obojetnie" },
+  "contact": { "name": "Jan", "phone": "+48600123456", "email": "" },
   "consents": { "legal_basis_contact": "art. 6 ust. 1 lit. b RODO", "contact": { "granted": true, "text": "Zgadzam się na kontakt telefoniczny i mailowy. Polityka prywatności: https://niezaleznydom.pl/polityka-prywatnosci/" }, "recorded_at": "...", "page": "..." },
   "tracking": { "utm_source": "...", "gclid": "...", "gbraid": "...", "wbraid": "...", "fbclid": "...", "fbp": "...", "fbc": "...", "variant": "default", "landing_url": "...", "referrer": "..." }
 }
@@ -186,7 +188,7 @@ Teksty są w `config.js` → `variants`.
 2. **Adres salonu:** Dąbrowskiego 529A czy Unruga 42 (KRS) → `config.js` + `index.html`.
 3. **NIP / KRS** → `config.js` (wymagane przez Google: jasna informacja, kto prowadzi stronę).
 4. **Obszar serwisu 24 h** – dokładne brzmienie (przypis w sekcji 6). Strona obiecuje, że czas reakcji dla adresu potwierdzamy przy wycenie, więc doradca musi to robić.
-5. **Czas oddzwonienia** → `contactPromise` w `config.js` (jedyna negatywna opinia dotyczyła czekania na ofertę). Do tego imię osoby obsługującej leady (`advisorName`).
+5. **Czas oddzwonienia** → `contactPromise` w `config.js` (jedyna negatywna opinia dotyczyła czekania na ofertę). Imię osoby obsługującej leady (`advisorName`: Witold) jest potwierdzone.
 6. **Igor: rola i cytat.** Na stronie: „Właściciel · projektowanie i wykonawstwo instalacji” (`data-igor-role` w `index.html`) i puenta marki z briefu jako jego cytat. Potrzebna jego akceptacja.
 7. **Opinie** – dodać imiona autorów (za zgodą) i link do wizytówki (`googleReviewsUrl`).
 8. **Zdjęcia** (główny blocker kreatywny):
