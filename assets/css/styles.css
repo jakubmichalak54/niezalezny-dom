@@ -55,7 +55,6 @@ button { font: inherit; color: inherit; }
 /* ---------- Typografia sekcji ---------- */
 
 .h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 800; max-width: 22ch; }
-.hero__title .hl { display: inline; }
 .hl { color: var(--lime); }
 .lead { font-size: 1.1rem; color: var(--muted); margin-top: 20px; max-width: 58ch; }
 .lead--dark { color: var(--muted-dark); }
@@ -112,8 +111,9 @@ button { font: inherit; color: inherit; }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 56px; align-items: start; }
 .hero__copy { padding-top: 28px; }
 .hero__title { font-size: clamp(2.1rem, 3.9vw, 3.3rem); font-weight: 800; letter-spacing: -0.03em; }
-.hero__title > span { display: block; }
-.hero__title .hl { margin-top: .12em; }
+/* Hierarchia: pytanie duże i białe, zielona odpowiedź osobnym blokiem i mniejsza (ok. 85%). */
+.hero__title > span { display: block; text-wrap: balance; }
+.hero__title .hl { font-size: .85em; margin-top: 6px; }
 .hero__lead { font-size: 1.15rem; color: #D5D3CC; margin-top: 24px; max-width: 54ch; }
 
 .proof { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--ink-line); }
@@ -123,7 +123,9 @@ button { font: inherit; color: inherit; }
 .proof__num .star { color: var(--lime); font-size: .9em; margin-left: 2px; }
 .proof__label { font-size: .85rem; color: var(--muted-dark); line-height: 1.35; }
 
-.hero__lead strong { color: var(--cream); font-weight: 700; }
+.hero__lead { line-height: 1.45; text-wrap: pretty; }
+/* Argument o doborze z projektu jest większy od reszty tekstu pod nagłówkiem. */
+.hero__lead strong { color: var(--cream); font-weight: 700; font-size: 1.2em; line-height: 1.4; }
 .hero__urgent { display: none; }
 /* Karta z przykładem doboru (warianty z heroCase): zamiast czterech liczb. */
 .hero-case { display: none; }
@@ -432,7 +434,8 @@ a.rating[href]:hover { border-color: var(--ink); }
   .hero__copy { display: contents; }
   /* Kolejność: nagłówek -> krótkie uzasadnienie -> (awaria: telefon) -> pierwsze pytanie -> przykład / dowody. */
   .hero__title { order: 2; }
-  .hero__lead { order: 3; margin-top: 14px; font-size: 1rem; }
+  .hero__lead { order: 3; margin-top: 14px; font-size: 1rem; line-height: 1.4; }
+  .hero__lead strong { font-size: 1.125rem; } /* 18 px; drugie zdanie 16 px */
   .hero__urgent { order: 4; }
   .v-urgent .hero__urgent { margin-top: 16px; gap: 8px; }
   .hero__urgent .dot { display: none; }
@@ -466,8 +469,6 @@ a.rating[href]:hover { border-color: var(--ink); }
   .hero__quiz { margin-top: 18px; }
   .quiz__head { min-height: 24px; }
   .hero__title { font-size: 1.7rem; }
-  .hero__title .hl { font-size: .82em; }
-  .hero__lead { font-size: 1.02rem; }
   .proof { margin-top: 28px; }
   .proof__num { font-size: 1.3rem; }
   .quiz { padding: 20px 16px; border-radius: 20px; min-height: 0; }
@@ -501,14 +502,12 @@ a.rating[href]:hover { border-color: var(--ink); }
 @media (max-width: 400px) {
   .hero { padding-top: 66px; }
   .hero__title { font-size: 1.55rem; }
-  .hero__title .hl { font-size: .8em; margin-top: .2em; }
   .hero__quiz { margin-top: 14px; }
   .quiz { padding: 14px 14px 16px; }
   .quiz__bar { margin: 8px 0 12px; }
   .quiz__title { font-size: 1.2rem; }
   .quiz[data-step="situation"] .quiz__hint { font-size: .84rem; line-height: 1.4; }
   .quiz__trust { font-size: .82rem; margin-top: 6px; }
-  .hero__lead { font-size: .9rem; line-height: 1.45; margin-top: 8px; }
   .quiz .quiz__hint { font-size: .84rem; line-height: 1.4; }
   .quiz[data-step="situation"] .tiles, .quiz[data-step="buildStage"] .tiles { margin-top: 10px; gap: 6px; }
   .quiz[data-step="buildStage"] .tile { min-height: 50px; padding: 8px 12px; }
