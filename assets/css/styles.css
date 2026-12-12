@@ -343,6 +343,8 @@ a.rating[href]:hover { border-color: var(--ink); }
 /* ---------- Przykład doboru (Tarnowo) na jasnym tle ---------- */
 .case--light { grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); align-items: start; }
 .case--light .case__tag { color: var(--muted); }
+.case--light .h2 { text-wrap: balance; }
+.case--light .case__tag-main { color: var(--ink); } /* „Przykład doboru” ciemny, miejscowość szara; bez podkreślenia, żeby nie udawało linku */
 .case--light .case__photo figcaption { color: var(--muted); }
 .case--light .case__quote { color: var(--ink); margin-top: 32px; }
 .case__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 32px; }
