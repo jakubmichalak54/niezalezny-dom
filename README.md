@@ -181,6 +181,33 @@ Teksty są w `config.js` → `variants`.
 - Dotacje jako „do X tys. zł przy spełnieniu warunków”, bez mieszania programów i bez dat naboru.
 - Nie komunikujemy samego montażu, sprzętu klienta ani innych marek. FAQ mówi wprost, że tego nie robimy.
 
+## 💭 Nagłówek w hero: decyzja wstrzymana
+
+Obecnie (domyślnie i w `?v=budowa`): **„Budujesz dom? / Dobierzemy pompę ciepła do Twojego projektu.”** Zostaje do odwołania.
+
+**Pytania klienta (komentarze do podglądu, 12.12.2026):**
+1. Czy da się napisać nagłówek, który celuje głównie w budujących nowy dom, ale nie wyklucza osób wymieniających piec?
+2. Skoro montujemy tylko Daikin, czy wspominać o tym już w nagłówku?
+3. Czy „Dobierzemy pompę ciepła do Twojego projektu” to największa wartość i wyróżnik Niezależnego Domu, który chcemy komunikować?
+
+**Wnioski:**
+- „Dobór” obiecuje każdy instalator, więc to słaby wyróżnik. Trudne do skopiowania jest połączenie trzech rzeczy: obliczenia robi inżynier (Igor), montuje własna ekipa (te same osoby od 2019 r.), a po montażu serwisujemy sami jako Autoryzowany Serwis Daikin z magazynem części w Poznaniu.
+- Daikin w nagłówku: raczej tak. To fakt (montujemy tylko Daikin), marka kojarzy się z jakością i odsiewa szukających najtańszej pompy. Sama marka nie wyróżnia nas na tle innych instalatorów Daikin, więc musi iść w parze z obliczeniami, własną ekipą i serwisem.
+- Nowy nagłówek ustawić jako domyślny. Wariant `?v=budowa` może zachować obecny tekst do reklam kierowanych tylko na nowe domy.
+
+**Warianty** (pierwsza linia / druga linia na zielono). Unikamy konstrukcji „X, nie Y” (styl tekstu).
+
+| | Pierwsza linia | Druga linia |
+|---|---|---|
+| A | Budujesz dom albo wymieniasz piec? | Pompa ciepła Daikin policzona dla Twojego domu, z montażem i serwisem. |
+| **B (rekomendacja)** | Pompa ciepła Daikin do nowego domu i przy wymianie pieca. | Liczymy, montujemy i serwisujemy sami. |
+| C | Budujesz dom? Wymieniasz piec? | Pompę Daikin dobierze inżynier, a nasz serwis zostanie z Tobą po montażu. |
+| D | Pompa ciepła Daikin do Twojego domu. | Najpierw obliczenia, potem montaż własną ekipą i serwis w Poznaniu. |
+
+**Dlaczego B:** jest krótki, mówi do obu grup, a w drugiej linii są trzy wyróżniki.
+
+**Jak wdrożyć:** `h1` i `h1Accent` w wariancie `default` w `assets/js/config.js` oraz domyślny tekst w `index.html`. Najlepiej jako test A/B przeciw obecnemu nagłówkowi.
+
 ## ⚠️ Do potwierdzenia przed publikacją
 
 0. **🚨 Realizacja „Dom 165 m² w Skórzewie” jest ZMYŚLONA** (sekcja po „Jak liczymy moc pompy”, oznaczona komentarzem w `index.html`). Prawdziwe jest tylko zdjęcie kotłowni. Przed uruchomieniem reklam podmienić na prawdziwą realizację albo usunąć sekcję: zmyślony przypadek w reklamie to wprowadzanie w błąd (zasady Google Ads, ustawa o przeciwdziałaniu nieuczciwym praktykom rynkowym). Opinii klienta celowo nie dopisano.

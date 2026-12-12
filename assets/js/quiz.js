@@ -180,7 +180,7 @@
         { value: 'inne', label: 'Inne' }
       ]
     },
-    { id: 'contact', type: 'contact', title: 'Gotowe. Gdzie oddzwonić?' }
+    { id: 'contact', type: 'contact', title: 'Gotowe. Jak się z Tobą skontaktować?' }
   ];
 
   var LABELS = {};
@@ -445,7 +445,7 @@
     h += '<label class="check check--req"><input type="checkbox" id="nd-contact_phone" name="contact_phone"' + (c.contactConsent ? ' checked' : '') + ' aria-describedby="nd-contact_phone-err"><span>' + esc(CONTACT_CONSENT) + ' <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</span></label>';
     h += '<p class="field__err" id="nd-contact_phone-err" role="alert"></p>';
     h += '<p class="legal">Administratorem danych jest ' + esc(((C.company && C.company.name) || 'Niezależny Dom Sp. z o.o.').replace(/\.$/, '')) + '. Dane przetwarzamy, żeby odpowiedzieć na Twoje zapytanie i przygotować dobór.</p>';
-    h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Poproś o kontakt w sprawie wyceny</button>';
+    h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Chcę porozmawiać o doborze</button>';
     h += '<p class="field__err field__err--form" role="alert" data-form-err></p>';
     h += '<p class="quiz__foot">' + esc(C.contactPromise || '') + '</p>';
     h += '</form>';
