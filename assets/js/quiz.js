@@ -171,6 +171,15 @@
         { value: 'cisza', label: 'Cicha praca, bo sąsiedzi są blisko' }
       ]
     },
+    {
+      // Zamiast kodu pocztowego (askPostcode: false): tylko informacja dla doradcy przed telefonem, bez filtra.
+      id: 'region', type: 'single', when: function () { return !askPostcode(); },
+      title: function (a) { return a.situation === 'budowa' ? 'Gdzie budujesz dom?' : 'Gdzie jest dom?'; },
+      options: [
+        { value: 'wielkopolska', label: 'Wielkopolska' },
+        { value: 'inne', label: 'Inne' }
+      ]
+    },
     { id: 'contact', type: 'contact', title: 'Gotowe. Gdzie oddzwonić?' }
   ];
 
@@ -747,6 +756,7 @@
       lead_grade: sc.grade,
       score_version: SCORE_VERSION,
       postcode: a.postcode || '',
+      region: a.region || '',
       city: a.contact.city || '',
       service_zone: askPostcode() ? state.zone : 'nie_pytano',
       answers: readable,

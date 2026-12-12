@@ -31,7 +31,7 @@ window.ND_CONFIG = {
   daikinLocatorUrl: 'https://www.daikin.pl/pl_pl/Znajdz-dystrybutora-Daikin/594010.html',
 
   // Krótki dowód zaufania przy pierwszym pytaniu quizu (sprawdzić liczby w dniu publikacji).
-  trustLine: '4,9★ ze 142 opinii Google · własna ekipa od 2019 r.',
+  trustLine: '4,9★ z 62+ opinii Google · własna ekipa od 2019 r.',
 
   quiz: {
     // Pytanie o kod pocztowy i filtr zasięgu. WYŁĄCZONE na czas porównania 1:1 ze starym landingiem

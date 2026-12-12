@@ -59,6 +59,8 @@ button { font: inherit; color: inherit; }
 .hl { color: var(--lime); }
 .lead { font-size: 1.1rem; color: var(--muted); margin-top: 20px; max-width: 58ch; }
 .lead--dark { color: var(--muted-dark); }
+.section p strong { font-weight: 700; color: var(--ink); }
+.section--dark p strong, .lead--dark strong { color: var(--cream); }
 .lead--narrow { max-width: 62ch; }
 .footnote { font-size: .85rem; color: var(--muted); margin-top: 28px; max-width: 80ch; }
 .section--dark .footnote { color: var(--muted-dark); }
@@ -257,7 +259,7 @@ a.quiz__trust:hover { text-decoration: underline; }
 .flow__steps { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: none; }
 .flow__steps li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; }
 .flow__n { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--lime); display: grid; place-items: center; font-size: .95rem; font-weight: 800; }
-.flow__steps strong { display: block; font-weight: 800; line-height: 1.3; }
+.flow__steps div > strong { display: block; font-weight: 800; line-height: 1.3; }
 .flow__steps p { color: var(--muted); font-size: .94rem; margin-top: 4px; line-height: 1.5; }
 
 /* Dobór */
@@ -288,6 +290,7 @@ a.rating[href]:hover { border-color: var(--ink); }
 .rating__meta .stars { font-size: 1.1rem; }
 .reviews { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 16px; margin-top: 48px; }
 .reviews .review:nth-child(2) { grid-column: 2 / span 2; }
+.reviews--3 .review:not(.review--feature) { grid-column: 2 / span 2; }
 .review { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
 .review blockquote { margin: 0; font-size: 1rem; line-height: 1.55; flex: 1; }
 .review figcaption { margin-top: 16px; font-size: .85rem; color: var(--muted); }
@@ -320,6 +323,10 @@ a.rating[href]:hover { border-color: var(--ink); }
 .portrait__card blockquote { margin: 0; font-weight: 600; line-height: 1.45; font-size: 1rem; }
 .portrait__card figcaption { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
 .portrait__card figcaption span { font-size: .85rem; font-weight: 600; color: var(--lime); }
+.portrait__sign { display: block; width: 190px; height: auto; margin: 14px 0 -4px -6px; }
+.team-photo { margin-top: 72px; }
+.team-photo img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.team-photo figcaption { margin-top: 12px; font-size: .9rem; color: var(--muted-dark); }
 .team__note { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ink-line); color: var(--muted-dark); font-size: .98rem; }
 
 /* Dotacje */
@@ -402,6 +409,7 @@ a.rating[href]:hover { border-color: var(--ink); }
   .process li { border-top: 2px solid var(--ink); }
   .reviews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .reviews .review--feature, .reviews .review:nth-child(2) { grid-column: 1 / -1; grid-row: auto; }
+  .reviews--3 .review { grid-column: 1 / -1; }
   .flow__steps { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {

@@ -32,15 +32,15 @@ Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontak
 |---|---|---|
 | 1 | Hero + pierwsze pytanie quizu | „Budujesz dom? Dobierzemy pompę ciepła do Twojego projektu.” Wejście w quiz bez przewijania (także 360×640) |
 | 2 | „Budowa, wymiana pieca albo awaria” + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
-| 3 | Igor | „Pompy dobiera u nas Igor Kotwicki, inżynier instalacji.” Kontrakty, uprawnienia, imiona zespołu z opinii |
-| 4 | Jak liczymy moc pompy | OZC: w nowym domu z projektu, w istniejącym z oględzin. 3–6 tys. zł, opinia klienta, który nie kupił |
-| 5 | Opinie z Google | Pełne cytaty, bez dopisanych nagłówków. Miejsce na realizację nowego domu (szablon w komentarzu HTML) |
+| 3 | Igor + ekipa | „Pompy dobiera u nas Igor Kotwicki, inżynier instalacji.” Cytat z podpisem Igora (`podpis-igor.webp`), kontrakty, uprawnienia, imiona zespołu z opinii. Pod spodem zdjęcie ekipy montażowej (`ekipa.webp`) |
+| 4 | Jak liczymy moc pompy | OZC: w nowym domu z projektu, w istniejącym z oględzin. 3–6 tys. zł, opinia o doborze („Miałem kontakt z kilkoma firmami…”) |
+| 5 | Opinie z Google | Pełne cytaty, bez dopisanych nagłówków. Teraz 3 opinie (klasa `reviews--3`): czekamy na 1–2 kolejne, najlepiej od osób, które budowały dom. Miejsce na realizację nowego domu (szablon w komentarzu HTML) |
 | 6 | Serwis po montażu | Historia z Wigilii, serwis Daikin, magazyn części, 24 h z zastrzeżeniem obszaru, jeden numer |
 | 7 | Dotacje i finansowanie | Moje Ciepło pierwsze (wniosek po uruchomieniu pompy), potem Czyste Powietrze i PME2 |
 | 8 | FAQ (13 pytań) | Najpierw pytania inwestora, w tym „Ile kosztuje pompa ciepła do nowego domu?” (bez kwot: od czego zależy cena i kiedy ją podajemy). Pytania o stare domy na końcu |
 | 9 | Finał + mapa zasięgu | „Masz projekt albo budowa już ruszyła?” i przycisk „Zacznij dobór do nowego domu” |
 
-**Styl tekstu** (żeby strona nie brzmiała jak szablon): bez etykiet nad nagłówkami, bez dwukolorowych puent (limonkowy akcent tylko w hero), bez konstrukcji „X, nie Y” i zapewnień o własnej szczerości, każdy dowód (4,9★/142, od 2019, status Daikin) w 1–2 miejscach. Opinie cytujemy w całości, bez dopisanych nagłówków. JetBrains Mono tylko w quizie, w pasku górnym i na mapie.
+**Styl tekstu** (żeby strona nie brzmiała jak szablon): w akapitach pogrubiamy 1–2 kluczowe frazy (nie całe zdania w każdym akapicie); bez etykiet nad nagłówkami, bez dwukolorowych puent (limonkowy akcent tylko w hero), bez konstrukcji „X, nie Y” i zapewnień o własnej szczerości, każdy dowód (4,9★/62+, od 2019, status Daikin) w 1–2 miejscach. Opinie cytujemy w całości, bez dopisanych nagłówków. JetBrains Mono tylko w quizie, w pasku górnym i na mapie.
 
 Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby nie konkurowała w SEO z `/pompy-ciepla/`.
 
@@ -58,8 +58,9 @@ Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby n
 | Kiedy wybierasz wykonawcę ogrzewania | ✓ | – | – |
 | Termin | – | ✓ | – |
 | Co jeszcze ważne (PV, raty, cisza) | tylko gdy `quiz.askExtras: true` | tylko gdy `quiz.askExtras: true` | – |
+| Region: Wielkopolska / Inne (zamiast kodu, gdy `askPostcode: false`) | ✓ | ✓ | ✓ |
 | Kontakt | ✓ | ✓ | ✓ (najpierw przycisk „Zadzwoń teraz”) |
-| **Razem** (bez kodu pocztowego) | **7** (6) | **8** (7) | **5** (4) |
+| **Razem** (kod albo region) | **7** | **8** | **5** |
 
 Pierwsze pytanie: **„Od czego zaczynamy?”**. Kolejność odpowiedzi i zapowiedź kontaktu pod pytaniem zależą od wariantu (`order`, `quizHint`). Pod pytaniem jest krótki dowód zaufania (`trustLine`, link z `googleReviewsUrl`). Licznik pokazuje łączną liczbę kroków dopiero po wyborze sytuacji.
 
@@ -76,7 +77,7 @@ Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy,
 
 ### Zasięg (`serviceArea` w `config.js`)
 
-> **Teraz wyłączone** (`quiz.askPostcode: false`) na czas porównania 1:1 ze starym landingiem w tych samych reklamach. Quiz nie pyta o kod, każdy wysłany formularz wysyła `generate_lead` (i `Lead` do Mety), w payloadzie `service_zone: "nie_pytano"` i `qualification_status: "do_potwierdzenia_dojazdu"`. Doradca pyta o miejscowość w rozmowie. Strona nadal mówi o zasięgu „do ok. 150 km od Poznania” (nagłówek, mapa). Kroki: budowa 6, wymiana 7, awaria 4. Po teście ustaw `askPostcode: true`, żeby wrócił filtr opisany niżej.
+> **Teraz wyłączone** (`quiz.askPostcode: false`) na czas porównania 1:1 ze starym landingiem w tych samych reklamach. Quiz nie pyta o kod, każdy wysłany formularz wysyła `generate_lead` (i `Lead` do Mety), w payloadzie `service_zone: "nie_pytano"` i `qualification_status: "do_potwierdzenia_dojazdu"`. Zamiast kodu przed formularzem jest jeden ekran „Gdzie budujesz dom?” / „Gdzie jest dom?” z odpowiedziami **Wielkopolska** / **Inne** (pole `region` w payloadzie). Niczego nie filtruje, tylko daje doradcy informację przed telefonem. Strona nadal mówi o zasięgu „do ok. 150 km od Poznania” (nagłówek, mapa). Kroki: budowa 6, wymiana 7, awaria 4. Po teście ustaw `askPostcode: true`, żeby wrócił filtr opisany niżej.
 
 Dopasowanie po początku kodu pocztowego (2 lub 3 cyfry):
 
@@ -174,7 +175,7 @@ Teksty są w `config.js` → `variants`.
 ## Czerwone linie z briefu (sprawdzone w treści)
 
 - Brak cen, promocji i sztucznej presji czasu.
-- Liczby wyłącznie z sekcji 7 briefu: 1000+, 4,9★/142, 12 lat, 24 h, od 2019, 9 dni, 3–6 tys. zł, 240+ B2B, 18 wspólnot, 16 pomp. Do tego 20+ lat doświadczenia Igora (sekcja 2), 70°C (sekcja 3) i kwoty dotacji z zastrzeżeniem.
+- Liczby wyłącznie z sekcji 7 briefu: 1000+, 4,9★/62+ (zmiana z 142 na prośbę klienta), 12 lat, 24 h, od 2019, 9 dni, 3–6 tys. zł, 240+ B2B, 18 wspólnot, 16 pomp. Do tego 20+ lat doświadczenia Igora (sekcja 2), 70°C (sekcja 3) i kwoty dotacji z zastrzeżeniem.
 - 24 h serwisu zawsze z dopiskiem o obszarze serwisowym.
 - Gaz: „ostatnio potaniał”, a wzrost kosztów tylko jako prognoza związana z ETS2, bez dat i kwot.
 - Dotacje jako „do X tys. zł przy spełnieniu warunków”, bez mieszania programów i bez dat naboru.
