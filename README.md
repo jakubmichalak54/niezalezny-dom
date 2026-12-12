@@ -30,7 +30,7 @@ Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontak
 
 | # | Sekcja | Po co |
 |---|---|---|
-| 1 | Hero + pierwsze pytanie quizu | Nagłówek z wariantu, krótkie uzasadnienie, pierwsze pytanie. W wariantach z `heroCase` zamiast czterech liczb jest karta „Dlaczego 4 kW do domu 140 m²?” (link do sekcji z przykładem). **Na telefonie:** nagłówek → uzasadnienie → (awaria: przycisk „Zadzwoń”) → pierwsze pytanie → karta / liczby. Na 360×640 widać pytanie i pierwsze odpowiedzi |
+| 1 | Hero + pierwsze pytanie quizu | Nagłówek z wariantu i dwie krótkie linie pod nim (domyślnie: **„Moc pompy dobieramy z projektu, nie z samego metrażu.”** pogrubione / „W Poznaniu i okolicach sami montujemy i serwisujemy pompy.” zwykłym krojem; w `lead` `**…**` = pogrubienie, `\n` = nowa linia), pierwsze pytanie. W wariantach z `heroCase` zamiast czterech liczb jest karta „Dlaczego 4 kW do domu 140 m²?” (link do sekcji z przykładem). **Na telefonie:** nagłówek → uzasadnienie → (awaria: przycisk „Zadzwoń”) → pierwsze pytanie → karta / liczby. Na 360×640 w wariancie domyślnym widać pytanie i wszystkie trzy odpowiedzi |
 | 2 | „Budowa, wymiana pieca albo awaria” + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
 | 3 | Igor + ekipa | „Pompy dobiera u nas Igor Kotwicki, inżynier instalacji.” Cytat z podpisem Igora (`podpis-igor.webp`), kontrakty, uprawnienia, imiona zespołu z opinii. Pod spodem zdjęcie ekipy montażowej (`ekipa.webp`) |
 | 4 | Jak liczymy moc pompy | OZC: w nowym domu z projektu, w istniejącym z oględzin. 3–6 tys. zł, opinia o doborze („Miałem kontakt z kilkoma firmami…”) |
@@ -62,7 +62,9 @@ Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby n
 | Kontakt | ✓ | ✓ | ✓ (najpierw przycisk „Zadzwoń teraz”) |
 | **Razem** (kod albo region) | **7** | **8** | **5** |
 
-Pierwsze pytanie: **„Od czego zaczynamy?”**. Kolejność odpowiedzi i zapowiedź kontaktu pod pytaniem zależą od wariantu (`order`, `quizHint`). Pod pytaniem jest krótki dowód zaufania (`trustLine`, link z `googleReviewsUrl`). Licznik pokazuje łączną liczbę kroków dopiero po wyborze sytuacji.
+Pierwsze pytanie: **„Od czego zaczynamy?”**, a pod nim **od razu odpowiedzi**, bez akapitu wyjaśnień (pytanie ma prowadzić wzrok prosto do odpowiedzi). Na górze „Krok 1 z 7 · ok. 2 min” (przed wyborem liczba kroków ścieżki pierwszej odpowiedzi z `order`, potem właściwa). Kolejność odpowiedzi zależy od wariantu (`order`). **Pod odpowiedziami** krótki dowód zaufania „4,9★ w Google · 62+ opinii” (`trustLine`, link z `googleReviewsUrl`). Informacja, kto oddzwoni, jest **przy polu „Telefon”**, gdzie odpowiada na obawę „po co mój numer”: budowa „Oddzwoni Witold, żeby omówić Twój dom. Projektu nie musisz teraz wysyłać.”, wymiana „…Nic nie musisz teraz wysyłać.”, awaria „Oddzwonimy jak najszybciej, żeby ustalić termin wymiany.”
+
+Podział ról na pierwszym ekranie: **hero mówi, dlaczego warto, quiz zadaje pytanie, formularz wyjaśnia, po co numer.**
 
 Podziękowanie zależy od ścieżki. Dla budowy: „Co omówimy” (etap budowy, instalacja, Moje Ciepło) i „Co dalej” zależne od etapu (projekt → rozmowa o projekcie i materiałach do wyceny; wykończenie → co już wykonano i co uzgodnić przed montażem).
 
@@ -158,7 +160,7 @@ Wklej kontener GTM w `<head>` (miejsce jest oznaczone komentarzem). Zdarzenia w 
 
 ## Warianty wejścia (message match)
 
-Jeden adres, wariant dopasowany do reklamy. Wariant ustala nagłówek, kartę z przykładem w hero (`heroCase`: `default`, `budowa`), start quizu (`startSituation`), kolejność odpowiedzi w 1. pytaniu i kart pod hero (`order`), zapowiedź kontaktu (`quizHint`) i to, czy w hero jest linia „Piec padł? Zadzwoń” (`urgentPhone`).
+Jeden adres, wariant dopasowany do reklamy. Wariant ustala nagłówek, kartę z przykładem w hero (`heroCase`: `default`, `budowa`), start quizu (`startSituation`), kolejność odpowiedzi w 1. pytaniu i kart pod hero (`order`) i to, czy w hero jest linia „Piec padł? Zadzwoń” (`urgentPhone`).
 
 | Wariant | Nagłówek | `order` | Telefon w hero |
 |---|---|---|---|

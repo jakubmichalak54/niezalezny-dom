@@ -124,6 +124,7 @@ button { font: inherit; color: inherit; }
 .proof__num .star { color: var(--lime); font-size: .9em; margin-left: 2px; }
 .proof__label { font-size: .85rem; color: var(--muted-dark); line-height: 1.35; }
 
+.hero__lead strong { color: var(--cream); font-weight: 700; }
 .hero__urgent { display: none; }
 /* Karta z przykładem doboru (warianty z heroCase): zamiast czterech liczb. */
 .hero-case { display: none; }
@@ -155,7 +156,7 @@ button { font: inherit; color: inherit; }
 .quiz__bar span { display: block; height: 100%; background: var(--lime-deep); border-radius: 99px; transition: width .3s ease; }
 .quiz__title { font-size: 1.55rem; font-weight: 800; outline: none; }
 .quiz__hint { color: var(--muted); font-size: .95rem; margin-top: 8px; line-height: 1.5; }
-.quiz__trust { display: block; margin-top: 10px; font-size: .88rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.quiz__trust { display: block; margin-top: 12px; font-size: .88rem; font-weight: 700; color: var(--ink); text-decoration: none; }
 a.quiz__trust:hover { text-decoration: underline; }
 @media (min-width: 901px) { html:not(.v-case) .quiz__trust { display: none; } }
 .quiz__trust .stars { margin: 0 1px; letter-spacing: 0; }

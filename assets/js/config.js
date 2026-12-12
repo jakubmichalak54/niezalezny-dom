@@ -31,7 +31,7 @@ window.ND_CONFIG = {
   daikinLocatorUrl: 'https://www.daikin.pl/pl_pl/Znajdz-dystrybutora-Daikin/594010.html',
 
   // Krótki dowód zaufania przy pierwszym pytaniu quizu (sprawdzić liczby w dniu publikacji).
-  trustLine: '4,9★ z 62+ opinii Google · własna ekipa od 2019 r.',
+  trustLine: '4,9★ w Google · 62+ opinii',
 
   quiz: {
     // Pytanie o kod pocztowy i filtr zasięgu. WYŁĄCZONE na czas porównania 1:1 ze starym landingiem
@@ -84,7 +84,6 @@ window.ND_CONFIG = {
   // Automatycznie (gdy brak ?v=): po słowach w utm_term / utm_campaign / utm_content / keyword,
   // w kolejności z variantOrder – fraza o nowym domu wygrywa z samą nazwą marki.
   // order – kolejność odpowiedzi w 1. pytaniu quizu i kart pod hero (pierwsza karta jest wyróżniona)
-  // quizHint – zapowiedź kontaktu pod 1. pytaniem
   // urgentPhone – pokazuje w hero linię "Piec padł? Zadzwoń" (tylko wariant awaryjny)
   // startSituation – quiz od razu po wyborze sytuacji (kampanie jednoznacznie o nowym domu)
   // heroCase – w hero karta z przykładem doboru (Tarnowo Podgórne) zamiast czterech liczb
@@ -93,9 +92,9 @@ window.ND_CONFIG = {
     default: {
       h1: 'Budujesz dom?',
       h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
-      lead: 'Obliczymy zapotrzebowanie domu na ciepło i ustalimy z Tobą, kiedy przygotować instalację. Montaż i serwis w Poznaniu i okolicach prowadzi nasz zespół.',
+      // **…** = pogrubienie, \n = nowa linia. Dwie krótkie linie: co znaczy „do projektu” i dlaczego z nami.
+      lead: '**Moc pompy dobieramy z projektu, nie z samego metrażu.**\nW Poznaniu i okolicach sami montujemy i serwisujemy pompy.',
       order: ['budowa', 'modernizacja', 'awaria'],
-      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca. Uzasadnienie doboru i wycenę przygotujemy po analizie projektu.',
       heroCase: true
     },
     budowa: {
@@ -105,7 +104,6 @@ window.ND_CONFIG = {
       h1Accent: 'Policzymy to i pokażemy dlaczego.',
       lead: 'Na podstawie projektu wyjaśnimy, jaka pompa Daikin wystarczy i ile prądu może zużyć. Jeśli wybierzesz naszą ofertę, montaż i późniejszy serwis w Poznaniu i okolicach prowadzi nasza ekipa.',
       order: ['budowa', 'modernizacja', 'awaria'],
-      quizHint: 'Po odpowiedziach oddzwoni Witold, żeby omówić Twój dom. Na tym etapie nie musisz wysyłać projektu.',
       // Quiz zaczyna od etapu budowy (bez pytania o sytuację); link „Chodzi o istniejący dom” wraca do wyboru.
       startSituation: 'budowa',
       heroCase: true
@@ -116,7 +114,6 @@ window.ND_CONFIG = {
       h1Accent: 'Także w starszym domu z grzejnikami.',
       lead: 'Liczymy zapotrzebowanie domu na ciepło i sprawdzamy Twoje grzejniki. Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną. Działamy w Poznaniu i okolicach.',
       order: ['modernizacja', 'awaria', 'budowa'],
-      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby ustalić, co trzeba sprawdzić w Twoim domu do wyceny.'
     },
     awaria: {
       match: /awari|zepsu|pad[lł]|nie dzia|pilna|pilnie/i,
@@ -124,7 +121,6 @@ window.ND_CONFIG = {
       h1Accent: 'Dzwonisz prosto do nas, do Poznania.',
       lead: 'Przy awarii skracamy wszystko do minimum: kilka pytań albo od razu telefon. Własne ekipy, części Daikin na miejscu w Poznaniu.',
       order: ['awaria', 'modernizacja', 'budowa'],
-      quizHint: 'Kilka pytań i oddzwonimy. Jeśli w domu jest już zimno, zadzwoń od razu.',
       urgentPhone: true
     },
     daikin: {
@@ -133,7 +129,6 @@ window.ND_CONFIG = {
       h1Accent: '{status} z magazynem części w Poznaniu.',
       lead: 'Montujemy wyłącznie Daikin. Model dobieramy z obliczeń zapotrzebowania na ciepło, montujemy własną ekipą w Poznaniu i okolicach, a potem sami serwisujemy.',
       order: ['budowa', 'modernizacja', 'awaria'],
-      quizHint: 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby ustalić, czego potrzebujemy do wyceny.'
     }
   }
 };

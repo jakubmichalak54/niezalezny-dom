@@ -29,7 +29,10 @@
   if (variant) {
     document.querySelectorAll('[data-variant]').forEach(function (el) {
       var f = el.getAttribute('data-variant');
-      if (variant[f]) el.textContent = fill(variant[f]);
+      if (!variant[f]) return;
+      // Tekst z konfiguracji: najpierw escapowanie, potem tylko **pogrubienie** i \n jako nowa linia.
+      var t = fill(variant[f]).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+      el.innerHTML = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
     });
   }
   var vcfg = variant || {};

@@ -51,7 +51,6 @@
     {
       id: 'situation', type: 'single',
       title: 'Od czego zaczynamy?',
-      hint: function () { return variant().quizHint || 'Po kilku pytaniach oddzwoni Witold, nasz doradca, żeby ustalić, czego potrzebujemy do wyceny.'; },
       // Kolejność odpowiedzi zależy od wariantu wejścia (config.variants[*].order); domyślnie budowa pierwsza.
       options: [
         { value: 'budowa', label: 'Buduję dom', sub: 'Mam projekt lub budowa już trwa', icon: 'build' },
@@ -84,7 +83,8 @@
     {
       id: 'buildStage', type: 'single', when: function (a) { return a.situation === 'budowa'; },
       title: function () { return state.preset ? 'Na jakim etapie jest Twoja budowa?' : 'Na jakim etapie jest budowa?'; },
-      hint: function () { return state.preset ? (variant().quizHint || '') : 'Pompę najlepiej zaplanować przed instalacjami i wylewkami. Wtedy dobieramy ją pod projekt.'; },
+      // Pierwszy krok (kampania o budowie) bez podpowiedzi: pytanie prowadzi wzrok prosto do odpowiedzi.
+      hint: function () { return state.preset ? '' : 'Pompę najlepiej zaplanować przed instalacjami i wylewkami. Wtedy dobieramy ją pod projekt.'; },
       options: [
         { value: 'projekt', label: 'Mam projekt' },
         { value: 'sso', label: 'Stan surowy otwarty' },
@@ -366,23 +366,21 @@
     html += '<div class="quiz__head">';
     if (idx > 0) html += '<button type="button" class="quiz__back" data-back>' + icon('back') + '<span>Wstecz</span></button>';
     else if (state.preset) html += '<button type="button" class="quiz__switch" data-unpreset>Chodzi o istniejący dom</button>';
-    else html += '<span class="quiz__label mono">Kilka pytań · ok. 2 minuty</span>';
-    // Łączną liczbę kroków znamy dopiero po wyborze sytuacji (z kodem pocztowym: awaria 5, budowa 7, wymiana 8; bez niego o jeden mniej).
+    // Łączna liczba kroków zależy od sytuacji (budowa 7, wymiana 8, awaria 5). Przed wyborem pokazujemy ścieżkę
+    // pierwszej odpowiedzi z wariantu (zwykle budowa), potem licznik się aktualizuje.
     var known = !!a.situation;
-    html += '<span class="quiz__count mono">Krok ' + (idx + 1) + (known ? ' z ' + total : '') + '</span>';
+    if (!known) {
+      var guess = (variant().order || ['budowa'])[0];
+      total = STEPS.filter(function (s) { return !s.when || s.when({ situation: guess }); }).length;
+    }
+    html += '<span class="quiz__count mono">Krok ' + (idx + 1) + ' z ' + total + (idx === 0 ? ' · ok. 2 min' : '') + '</span>';
     html += '</div>';
-    var pct = known ? Math.round(((idx + 1) / total) * 100) : 8;
+    var pct = Math.round(((idx + 1) / total) * 100);
     html += '<div class="quiz__bar" role="progressbar" aria-label="Postęp quizu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>';
 
     html += '<div class="quiz__body">';
     html += '<h2 class="quiz__title" tabindex="-1">' + esc(val(step.title)) + '</h2>';
     if (step.hint) html += '<p class="quiz__hint">' + esc(val(step.hint)) + '</p>';
-    if (idx === 0 && C.trustLine) {
-      var tl = esc(C.trustLine).replace('★', '<span class="stars" aria-hidden="true">★</span>');
-      html += C.googleReviewsUrl
-        ? '<a class="quiz__trust" href="' + esc(C.googleReviewsUrl) + '" target="_blank" rel="noopener">' + tl + '</a>'
-        : '<p class="quiz__trust">' + tl + '</p>';
-    }
 
     if (step.type === 'single' || step.type === 'multi') {
       var multi = step.type === 'multi';
@@ -405,6 +403,13 @@
         html += '</button>';
       });
       html += '</div>';
+      // Dowód zaufania pod odpowiedziami pierwszego kroku (nie między pytaniem a odpowiedziami).
+      if (idx === 0 && C.trustLine) {
+        var tl = esc(C.trustLine).replace('★', '<span class="stars" aria-hidden="true">★</span>');
+        html += C.googleReviewsUrl
+          ? '<a class="quiz__trust" href="' + esc(C.googleReviewsUrl) + '" target="_blank" rel="noopener">' + tl + '</a>'
+          : '<p class="quiz__trust">' + tl + '</p>';
+      }
       if (multi) html += '<button type="button" class="btn btn--primary btn--block quiz__next" data-next>' + ((cur || []).length ? 'Dalej' : 'Pomiń') + '</button>';
     }
 
@@ -449,7 +454,12 @@
     h += '<form class="contact" data-contact novalidate>';
     h += field('name', 'Imię', 'text', c.name, 'given-name', '');
     if (border) h += field('city', 'Miejscowość', 'text', c.city, 'address-level2', 'Żeby sprawdzić dojazd przed rozmową.');
-    h += field('phone', 'Telefon', 'tel', c.phone, 'tel', 'Oddzwoni Witold, nasz doradca, żeby omówić dobór.', '+48 ');
+    // Tu odpowiadamy na obawę „po co mój numer”: kto zadzwoni i że nic nie trzeba wysyłać.
+    var who = C.advisorName || 'nasz doradca';
+    var phoneHelp = a.situation === 'budowa' ? 'Oddzwoni ' + who + ', żeby omówić Twój dom. Projektu nie musisz teraz wysyłać.'
+      : a.situation === 'awaria' ? 'Oddzwonimy jak najszybciej, żeby ustalić termin wymiany.'
+      : 'Oddzwoni ' + who + ', żeby omówić Twój dom. Nic nie musisz teraz wysyłać.';
+    h += field('phone', 'Telefon', 'tel', c.phone, 'tel', phoneHelp, '+48 ');
     h += field('email', 'E-mail (opcjonalnie)', 'email', c.email, 'email', 'Jeśli wolisz kontakt mailowy.');
     // Zgoda na kontakt telefoniczny w sprawie zapytania – wymagana i zawsze widoczna (decyzja firmy).
     // Jedna, wymagana i widoczna zgoda (decyzja firmy). Link do polityki prywatności w jej treści.
