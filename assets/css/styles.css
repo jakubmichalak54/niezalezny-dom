@@ -111,8 +111,7 @@ button { font: inherit; color: inherit; }
 }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 56px; align-items: start; }
 .hero__copy { padding-top: 28px; }
-.hero__title { font-size: clamp(2.3rem, 4.6vw, 3.9rem); font-weight: 800; letter-spacing: -0.03em; }
-[data-variant="budowa"] .hero__title { font-size: clamp(2.1rem, 3.9vw, 3.3rem); }
+.hero__title { font-size: clamp(2.1rem, 3.9vw, 3.3rem); font-weight: 800; letter-spacing: -0.03em; }
 .hero__title > span { display: block; }
 .hero__title .hl { margin-top: .12em; }
 .hero__lead { font-size: 1.15rem; color: #D5D3CC; margin-top: 24px; max-width: 54ch; }

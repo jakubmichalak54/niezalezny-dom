@@ -164,8 +164,8 @@ Jeden adres, wariant dopasowany do reklamy. Wariant ustala nagłówek, kartę z 
 
 | Wariant | Nagłówek | `order` | Telefon w hero |
 |---|---|---|---|
-| `default` (brak parametru) | „Budujesz dom? Dobierzemy pompę ciepła do Twojego projektu.” | budowa, wymiana, awaria | – |
-| `budowa` | „Jakiej mocy pompy potrzebuje Twój dom? Policzymy to i pokażemy dlaczego.” **Quiz bez pytania o sytuację:** zaczyna od „Na jakim etapie jest Twoja budowa?” (`startSituation`), z linkiem „Chodzi o istniejący dom” (wraca do wyboru, zdarzenie `quiz_switch_existing_house`). W payloadzie `situation_preset: true` | – (pierwsze pytanie: etap) | – |
+| `default` (brak parametru) | „Jakiej mocy pompy ciepła potrzebuje Twój dom? Policzymy to i pokażemy dlaczego.” Quiz od „Od czego zaczynamy?” (nie wyklucza wymiany pieca) | budowa, wymiana, awaria | – |
+| `budowa` | Ten sam nagłówek co `default`. **Quiz bez pytania o sytuację:** zaczyna od „Na jakim etapie jest Twoja budowa?” (`startSituation`), z linkiem „Chodzi o istniejący dom” (wraca do wyboru, zdarzenie `quiz_switch_existing_house`). W payloadzie `situation_preset: true` | – (pierwsze pytanie: etap) | – |
 | `modernizacja` | „Wymiana pieca na pompę ciepła. Także w starszym domu z grzejnikami.” | wymiana, awaria, budowa | – |
 | `awaria` | „Piec padł? Wymiana na pompę ciepła od 9 dni.” | awaria, wymiana, budowa | ✓ |
 | `daikin` | „Pompy ciepła Daikin Altherma z montażem i serwisem.” | budowa, wymiana, awaria | – |
@@ -183,11 +183,19 @@ Teksty są w `config.js` → `variants`.
 - Dotacje jako „do X tys. zł przy spełnieniu warunków”, bez mieszania programów i bez dat naboru.
 - Nie komunikujemy samego montażu, sprzętu klienta ani innych marek. FAQ mówi wprost, że tego nie robimy.
 
-## 💭 Nagłówek w hero: decyzja wstrzymana
+## Nagłówek w hero: decyzja (12.12.2026)
 
-Domyślnie (`default`): **„Budujesz dom? / Dobierzemy pompę ciepła do Twojego projektu.”** Zostaje do odwołania.
+**Główny nagłówek (`default` i `budowa`):** „Jakiej mocy pompy ciepła potrzebuje Twój dom? / Policzymy to i pokażemy dlaczego.” Pod nim dwie linie: **„Moc dobieramy z projektu, nie z samego metrażu.”** (pogrubione) i „W Poznaniu i okolicach sami montujemy i serwisujemy pompy.”
 
-**Do testu w `?v=budowa` (wdrożone):** „Jakiej mocy pompy potrzebuje Twój dom? / Policzymy to i pokażemy dlaczego.” Odpowiedź na „dlaczego oni?”: nie musisz wierzyć nam na słowo, pokażemy, skąd wzięła się moc pompy, a potem sami ją zamontujemy i będziemy serwisować. Dwa powody do kontaktu: przed zakupem rozumiem, za co płacę; po zakupie wiem, do kogo zadzwonić. Linia „Pompy ciepła Daikin do nowych domów · Poznań i okolice” nad nagłówkiem celowo pominięta (etykiety nad nagłówkiem usunięte na prośbę klienta); Daikin i Poznań są w tekście pod nagłówkiem.
+Dlaczego: „Dobierzemy pompę ciepła do Twojego projektu” (poprzedni nagłówek) mówi, co firma robi. „Policzymy to i pokażemy dlaczego” daje powód, żeby porozmawiać właśnie z nami: inwestor nie musi brać proponowanej mocy na wiarę. „Pompy ciepła” celowo w pełnym brzmieniu: nagłówek ma być zrozumiały bez kontekstu reklamy.
+
+**Jeden nagłówek, dwa starty quizu:** z reklamy o budowie (`?v=budowa`) od razu „Na jakim etapie jest Twoja budowa?”; przy wejściu ogólnym „Od czego zaczynamy?”, żeby nie wykluczyć osób wymieniających piec. W obu przypadkach pod pytaniem od razu odpowiedzi.
+
+Modernizacja, awaria i Daikin mają własne nagłówki (patrz tabela wariantów).
+
+### Historia decyzji
+
+Najpierw ten nagłówek był testowany tylko w `?v=budowa`. Odpowiedź na „dlaczego oni?”: nie musisz wierzyć nam na słowo, pokażemy, skąd wzięła się moc pompy, a potem sami ją zamontujemy i będziemy serwisować. Dwa powody do kontaktu: przed zakupem rozumiem, za co płacę; po zakupie wiem, do kogo zadzwonić. Linia „Pompy ciepła Daikin do nowych domów · Poznań i okolice” nad nagłówkiem celowo pominięta (etykiety nad nagłówkiem usunięte na prośbę klienta); Daikin i Poznań są w tekście pod nagłówkiem.
 
 **Pytania klienta (komentarze do podglądu, 12.12.2026):**
 1. Czy da się napisać nagłówek, który celuje głównie w budujących nowy dom, ale nie wyklucza osób wymieniających piec?
@@ -199,7 +207,7 @@ Domyślnie (`default`): **„Budujesz dom? / Dobierzemy pompę ciepła do Twojeg
 - Daikin w nagłówku: raczej tak. To fakt (montujemy tylko Daikin), marka kojarzy się z jakością i odsiewa szukających najtańszej pompy. Sama marka nie wyróżnia nas na tle innych instalatorów Daikin, więc musi iść w parze z obliczeniami, własną ekipą i serwisem.
 - Nagłówka budowlanego nie rozciągamy na wszystkie kampanie: modernizacja ma „Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną”, awaria najpierw telefon, Daikin własny serwis i części w Poznaniu.
 
-**Warianty** (pierwsza linia / druga linia na zielono). Unikamy konstrukcji „X, nie Y” (styl tekstu).
+**Warianty rozważane wcześniej** (pierwsza linia / druga linia na zielono, nie wdrożone). Unikamy konstrukcji „X, nie Y” (styl tekstu).
 
 | | Pierwsza linia | Druga linia |
 |---|---|---|
@@ -208,7 +216,7 @@ Domyślnie (`default`): **„Budujesz dom? / Dobierzemy pompę ciepła do Twojeg
 | C | Budujesz dom? Wymieniasz piec? | Pompę Daikin dobierze inżynier, a nasz serwis zostanie z Tobą po montażu. |
 | D | Pompa ciepła Daikin do Twojego domu. | Najpierw obliczenia, potem montaż własną ekipą i serwis w Poznaniu. |
 
-**Dlaczego B:** jest krótki, mówi do obu grup, a w drugiej linii są trzy wyróżniki.
+**Dlaczego wtedy B:** jest krótki, mówi do obu grup, a w drugiej linii są trzy wyróżniki.
 
 **Jak wdrożyć:** `h1` i `h1Accent` w wariancie `default` w `assets/js/config.js` oraz domyślny tekst w `index.html`. Najlepiej jako test A/B przeciw obecnemu nagłówkowi.
 
@@ -237,7 +245,7 @@ Domyślnie (`default`): **„Budujesz dom? / Dobierzemy pompę ciepła do Twojeg
 
 ## Testy A/B na start
 
-1. **Google / Meta (kampanie o nowym domu):** `?v=budowa` (nagłówek o mocy pompy, start od etapu budowy, 6 kroków) vs wejście domyślne (3 sytuacje, 7 kroków). Patrzeć na CR i na odsetek kliknięć „Chodzi o istniejący dom”.
+1. **Google / Meta (kampanie o nowym domu):** `?v=budowa` (ten sam nagłówek, start od etapu budowy, 6 kroków) vs wejście domyślne (start od wyboru sytuacji, 7 kroków). Patrzeć na CR i na odsetek kliknięć „Chodzi o istniejący dom”.
 2. **Meta:** dowód obsługi przy pierwszym pytaniu (`trustLine`) vs bez niego.
 3. Budowa: pytanie o termin wyboru wykonawcy vs bez niego (wpływ na odpad i trafność oceny A).
 4. Długa ścieżka (`quiz.askExtras: true`) vs krótka.

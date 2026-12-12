@@ -90,19 +90,21 @@ window.ND_CONFIG = {
   variantOrder: ['awaria', 'budowa', 'modernizacja', 'daikin'],
   variants: {
     default: {
-      h1: 'Budujesz dom?',
-      h1Accent: 'Dobierzemy pompę ciepła do Twojego projektu.',
-      // **…** = pogrubienie, \n = nowa linia. Dwie krótkie linie: co znaczy „do projektu” i dlaczego z nami.
-      lead: '**Moc pompy dobieramy z projektu, nie z samego metrażu.**\nW Poznaniu i okolicach sami montujemy i serwisujemy pompy.',
+      // Główny nagłówek (wejście ogólne i kampanie o budowie). Powód do rozmowy: nie musisz brać mocy na wiarę.
+      // „pompy ciepła” celowo – nagłówek ma być zrozumiały także bez kontekstu reklamy.
+      h1: 'Jakiej mocy pompy ciepła potrzebuje Twój dom?',
+      h1Accent: 'Policzymy to i pokażemy dlaczego.',
+      // **…** = pogrubienie, \n = nowa linia. Dwie krótkie linie: co znaczy dobór z projektu i dlaczego z nami.
+      lead: '**Moc dobieramy z projektu, nie z samego metrażu.**\nW Poznaniu i okolicach sami montujemy i serwisujemy pompy.',
       order: ['budowa', 'modernizacja', 'awaria'],
       heroCase: true
     },
     budowa: {
       match: /budow|buduj|nowy dom|nowego domu|nowym domu|dom w budowie|projekt/i,
-      // Hero do testu (kampanie tylko o nowym domu): powód do rozmowy przed pierwszym pytaniem.
-      h1: 'Jakiej mocy pompy potrzebuje Twój dom?',
+      // Ten sam nagłówek co default; różnica tylko w starcie quizu (od etapu budowy).
+      h1: 'Jakiej mocy pompy ciepła potrzebuje Twój dom?',
       h1Accent: 'Policzymy to i pokażemy dlaczego.',
-      lead: 'Na podstawie projektu wyjaśnimy, jaka pompa Daikin wystarczy i ile prądu może zużyć. Jeśli wybierzesz naszą ofertę, montaż i późniejszy serwis w Poznaniu i okolicach prowadzi nasza ekipa.',
+      lead: '**Moc dobieramy z projektu, nie z samego metrażu.**\nW Poznaniu i okolicach sami montujemy i serwisujemy pompy.',
       order: ['budowa', 'modernizacja', 'awaria'],
       // Quiz zaczyna od etapu budowy (bez pytania o sytuację); link „Chodzi o istniejący dom” wraca do wyboru.
       startSituation: 'budowa',
