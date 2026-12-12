@@ -208,9 +208,9 @@ Teksty są w `config.js` → `variants`.
 1. **Google:** jawny wariant `?v=budowa` dla fraz o nowym domu vs wejście domyślne.
 2. **Meta:** dowód obsługi przy pierwszym pytaniu (`trustLine`) vs bez niego.
 3. Budowa: pytanie o termin wyboru wykonawcy vs bez niego (wpływ na odpad i trafność oceny A).
-6. **Później, po zebraniu danych bez ceny:** orientacyjna kwota w FAQ „Ile kosztuje…” (dom ok. 150 m², cena z montażem i po dotacji Moje Ciepło obok siebie) vs bez kwot. Mierzyć liczbę i jakość leadów, nie tylko CR.
 4. Długa ścieżka (`quiz.askExtras: true`) vs krótka.
 5. Pierwsze pytanie: „sytuacja” vs „kod pocztowy”.
+6. **Później, po zebraniu danych bez ceny:** orientacyjna kwota w FAQ „Ile kosztuje…” (dom ok. 150 m², cena z montażem i po dotacji Moje Ciepło obok siebie) vs bez kwot. Mierzyć liczbę i jakość leadów, nie tylko CR.
 
 ## Jak ocenić skuteczność
 
