@@ -38,10 +38,6 @@
   }
 
   /* ---------- Wariant wejścia (ustawiony przez main.js) ---------- */
-  function variant() {
-    var vs = C.variants || {};
-    return vs[document.documentElement.getAttribute('data-variant') || 'default'] || vs.default || {};
-  }
 
   /* ---------- Definicja pytań ---------- */
   var notBuild = function (a) { return a.situation !== 'budowa'; };
@@ -51,7 +47,6 @@
     {
       id: 'situation', type: 'single',
       title: 'Od czego zaczynamy?',
-      // Kolejność odpowiedzi zależy od wariantu wejścia (config.variants[*].order); domyślnie budowa pierwsza.
       options: [
         { value: 'budowa', label: 'Buduję dom', sub: 'Mam projekt lub budowa już trwa', icon: 'build' },
         { value: 'modernizacja', label: 'Piec działa, ale chcę go wymienić', sub: 'Dom już stoi', icon: 'swap' },
@@ -195,8 +190,9 @@
   var state = load() || fresh();
   function fresh() {
     var st = { answers: {}, stepId: 'situation', zone: null, started: false, done: false, outOfArea: false, borderNotice: false, borderAck: false, pendingEventId: null, preset: false };
-    // Kampania jednoznacznie o nowym domu (variant.startSituation): bez pytania o sytuację, od razu etap budowy.
-    var pre = variant().startSituation;
+    // Strona dla budujących (config quiz.startSituation): bez pytania o sytuację, od razu etap budowy.
+    // Link „Chodzi o istniejący dom” wraca do wyboru sytuacji.
+    var pre = C.quiz && C.quiz.startSituation;
     if (pre) {
       st.answers.situation = pre; st.preset = true;
       var list = STEPS.filter(function (s) { return s.id !== 'situation' && (!s.when || s.when(st.answers)); });
@@ -233,7 +229,6 @@
     try { t = JSON.parse(sessionStorage.getItem(TRACK_KEY)) || {}; } catch (e) { /* */ }
     t.fbp = cookie('_fbp');
     t.fbc = cookie('_fbc') || (t.fbclid ? 'fb.1.' + Date.now() + '.' + t.fbclid : '');
-    t.variant = document.documentElement.getAttribute('data-variant') || 'default';
     return t;
   }
   function cookie(name) {
@@ -367,10 +362,10 @@
     if (idx > 0) html += '<button type="button" class="quiz__back" data-back>' + icon('back') + '<span>Wstecz</span></button>';
     else if (state.preset) html += '<button type="button" class="quiz__switch" data-unpreset>Chodzi o istniejący dom</button>';
     // Łączna liczba kroków zależy od sytuacji (budowa 7, wymiana 8, awaria 5). Przed wyborem pokazujemy ścieżkę
-    // pierwszej odpowiedzi z wariantu (zwykle budowa), potem licznik się aktualizuje.
+    // ścieżki budowy, potem licznik się aktualizuje.
     var known = !!a.situation;
     if (!known) {
-      var guess = (variant().order || ['budowa'])[0];
+      var guess = 'budowa';
       total = STEPS.filter(function (s) { return !s.when || s.when({ situation: guess }); }).length;
     }
     html += '<span class="quiz__count mono">Krok ' + (idx + 1) + ' z ' + total + (idx === 0 ? ' · ok. 2 min' : '') + '</span>';
@@ -386,10 +381,6 @@
       var multi = step.type === 'multi';
       var cur = a[step.id];
       var opts = step.options;
-      if (step.id === 'situation' && variant().order) {
-        var ord = variant().order;
-        opts = opts.slice().sort(function (x, y) { return ord.indexOf(x.value) - ord.indexOf(y.value); });
-      }
       var hasIcons = opts.some(function (o) { return o.icon; });
       var cols = opts.length > 4 || (!hasIcons && opts.length === 4) ? ' tiles--2' : '';
       if (step.id === 'situation') cols = ' tiles--1';
@@ -448,7 +439,7 @@
       h += '</ul>';
     }
     if (urgent) {
-      h += '<a class="btn btn--dark btn--block quiz__call" data-phone-loc="quiz_kontakt_awaria" href="' + esc(C.phoneHref || 'tel:+48534614455') + '">' + icon('phone', 'ico') + ' <span>Pilne? Zadzwoń: <span class="nowrap">' + esc(C.phone) + '</span></span></a>';
+      h += '<a class="btn btn--dark btn--block quiz__call" data-phone-loc="quiz_kontakt_awaria" href="' + esc(C.phoneHref || 'tel:+48732455530') + '">' + icon('phone', 'ico') + ' <span>Pilne? Zadzwoń: <span class="nowrap">' + esc(C.phone) + '</span></span></a>';
       h += '<p class="quiz__or mono">albo zostaw numer, a oddzwonimy</p>';
     }
     h += '<form class="contact" data-contact novalidate>';

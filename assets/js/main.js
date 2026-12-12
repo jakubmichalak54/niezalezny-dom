@@ -1,55 +1,10 @@
-/* Niezależny Dom – logika strony: warianty nagłówka, dane z configu, CTA, przyklejony pasek. */
+/* Niezależny Dom – logika strony: dane z configu, CTA, przyklejony pasek. */
 (function () {
   'use strict';
   var C = window.ND_CONFIG || {};
 
-  /* Warianty nagłówka (message match z reklamą / słowem kluczowym) */
-  function pickVariant() {
-    var p = new URLSearchParams(location.search);
-    var vars = C.variants || {};
-    // ?v=awaria albo #v-awaria (hash działa też tam, gdzie query string jest obcinany, np. w podglądzie)
-    var hashV = (location.hash.match(/^#v-([a-z]+)$/) || [])[1];
-    var forced = p.get('v') || hashV;
-    if (forced && vars[forced]) return forced;
-    var hay = [p.get('utm_term'), p.get('utm_campaign'), p.get('utm_content'), p.get('keyword')].filter(Boolean).join(' ');
-    if (!hay) return 'default';
-    // Fraza o nowym domu ma pierwszeństwo przed samą marką ("daikin do nowego domu" -> budowa).
-    var order = C.variantOrder || ['awaria', 'budowa', 'modernizacja', 'daikin'];
-    for (var i = 0; i < order.length; i++) {
-      var v = vars[order[i]];
-      if (v && v.match && v.match.test(hay)) return order[i];
-    }
-    return 'default';
-  }
+  /* Jedna wersja strony (budowa). Status Daikin z configu w każdym miejscu oznaczonym data-daikin-status. */
   var status = C.daikinStatus || 'Autoryzowany Serwis Daikin';
-  var fill = function (t) { return String(t).replace(/\{status\}/g, status); };
-  var key = pickVariant();
-  var variant = (C.variants || {})[key];
-  document.documentElement.setAttribute('data-variant', key);
-  if (variant) {
-    document.querySelectorAll('[data-variant]').forEach(function (el) {
-      var f = el.getAttribute('data-variant');
-      if (!variant[f]) return;
-      // Tekst z konfiguracji: najpierw escapowanie, potem tylko **pogrubienie** i \n jako nowa linia.
-      var t = fill(variant[f]).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
-      el.innerHTML = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-    });
-  }
-  var vcfg = variant || {};
-  document.documentElement.classList.toggle('v-urgent', !!vcfg.urgentPhone);
-  document.documentElement.classList.toggle('v-case', !!vcfg.heroCase);
-
-  // Kolejność kart sytuacji wg wariantu – w kolejności dokumentu (telefon, desktop i klawiatura tak samo).
-  var paths = document.querySelector('[data-paths]');
-  if (paths) {
-    var order2 = vcfg.order || ((C.variants || {}).default || {}).order || [];
-    order2.forEach(function (id) {
-      var card = paths.querySelector('[data-path="' + id + '"]');
-      if (card) paths.appendChild(card);
-    });
-    var first = paths.querySelector('[data-path]');
-    if (first) first.classList.add('path--lead');
-  }
 
   document.querySelectorAll('[data-daikin-status]').forEach(function (el) { el.textContent = status; });
   document.querySelectorAll('[data-daikin-locator]').forEach(function (el) {
@@ -61,7 +16,6 @@
   document.querySelectorAll('[data-phone-link]').forEach(function (el) { el.setAttribute('href', C.phoneHref); });
 
   // Pomiar kliknięć w KAŻDY link tel: – także te generowane przez quiz (delegacja na dokumencie).
-  // Przy awarii telefon jest pełnoprawnym kanałem pozyskania klienta.
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="tel:"]');
     if (!a) return;
@@ -75,8 +29,7 @@
     window.dataLayer.push({
       event: 'phone_click',
       link_location: loc,
-      quiz_step: quiz ? quiz.getAttribute('data-step') || '' : '',
-      variant: key
+      quiz_step: quiz ? quiz.getAttribute('data-step') || '' : ''
     });
   });
   if (C.company) {

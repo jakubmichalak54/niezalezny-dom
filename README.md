@@ -3,18 +3,18 @@
 Landing page dla ruchu z **Google Ads** i **Meta Ads** (pompy ciepła Daikin, Poznań i do 150 km).
 Zamiast klasycznego formularza jest **quiz kwalifikujący**: sortuje leady według segmentu, etapu, typu domu i zasięgu.
 
-**Główny odbiorca: osoba, która buduje dom** (decyzja po raporcie „Pompy ciepła do nowych domów”). Domyślne wejście mówi do inwestora z projektem lub budową w toku. Wymiana pieca i awaria zostają jako pełnoprawne ścieżki pod tym samym adresem: reklamy o wymianie i awarii otwierają stronę we własnym wariancie (`?v=modernizacja`, `?v=awaria`).
+**Główny odbiorca: osoba, która buduje dom** (decyzja po raporcie „Pompy ciepła do nowych domów”). **Strona ma jedną wersję: dla budujących.** Nie ma już wariantów wejścia (`?v=`) ani osobnych nagłówków dla wymiany pieca, awarii i Daikin. Quiz zaczyna od etapu budowy. Osoby z istniejącym domem przechodzą linkiem „Chodzi o istniejący dom” do wyboru sytuacji i mają tam pełne ścieżki wymiany pieca i awarii.
 
-> Uwaga: brief firmy dawał budowie priorytet średni/niski. Ta wersja świadomie go odwraca. Jeśli firma chce wrócić do modernizacji jako głównego segmentu, wystarczy zmienić `variants.default` w `config.js` (nagłówek i `order`).
+> Uwaga: brief firmy dawał budowie priorytet średni/niski. Ta wersja świadomie go odwraca. Jeśli firma chce wrócić do modernizacji jako głównego segmentu, trzeba zmienić nagłówek w `index.html` i `quiz.startSituation` w `config.js` (pusty = start od „Od czego zaczynamy?”). Dawne warianty są w historii gita.
 
 Strona jest w pełni statyczna (HTML + CSS + JS, bez kroku budowania). Można ją wrzucić na dowolny hosting (Vercel, Netlify, serwer z WordPressem jako podkatalog, GitHub Pages).
 
 ```
 index.html              – treść strony (sekcje 1–9)
 assets/css/styles.css   – style (paleta i fonty wg identyfikacji niezaleznydom.pl)
-assets/js/config.js     – KONFIGURACJA: telefon, endpoint leadów, warianty nagłówka, zasięg
+assets/js/config.js     – KONFIGURACJA: telefon, endpoint leadów, start quizu, zasięg
 assets/js/quiz.js       – quiz: pytania, filtr zasięgu, ocena leada, wysyłka, zdarzenia
-assets/js/main.js       – warianty nagłówka, CTA, przyklejony pasek na telefonie
+assets/js/main.js       – dane z configu, pomiar telefonu, przyklejony pasek na telefonie
 assets/img/             – ilustracje zastępcze (do podmiany na zdjęcia)
 ```
 
@@ -30,8 +30,8 @@ Kolejność sekcji prowadzi inwestora od „z kim i jak” do zostawienia kontak
 
 | # | Sekcja | Po co |
 |---|---|---|
-| 1 | Hero + pierwsze pytanie quizu | Nagłówek z wariantu i dwie krótkie linie pod nim (domyślnie: **„Moc pompy dobieramy z projektu, nie z samego metrażu.”** pogrubione / „W Poznaniu i okolicach sami montujemy i serwisujemy pompy.” zwykłym krojem; w `lead` `**…**` = pogrubienie, `\n` = nowa linia), pierwsze pytanie. Hierarchia: pytanie duże i białe (`text-wrap: balance`), zielona odpowiedź osobnym blokiem ok. 85% wielkości pytania, 6 px niżej; zdanie o doborze z projektu 18 px pogrubione, zdanie o montażu 16 px zwykłe (na telefonie nie zmniejszamy ich poniżej tych rozmiarów). W wariantach z `heroCase` zamiast czterech liczb jest karta „Dlaczego 4 kW do domu 140 m²?” (link do sekcji z przykładem). **Na telefonie:** nagłówek → uzasadnienie → (awaria: przycisk „Zadzwoń”) → pierwsze pytanie → karta / liczby. Na 360×640 w wariancie domyślnym widać pytanie i wszystkie trzy odpowiedzi |
-| 2 | „Budowa, wymiana pieca albo awaria” + „Jak pracujemy przy nowym domu” | Karty w kolejności wariantu, pierwsza wyróżniona. Pod nimi 3 kroki procesu przy budowie |
+| 1 | Hero + pierwsze pytanie quizu | „Jakiej mocy pompy ciepła potrzebuje Twój dom? / Policzymy to i pokażemy dlaczego.” Pod nim **„Moc dobieramy z projektu, nie z samego metrażu.”** (18 px, pogrubione) i „W Poznaniu i okolicach sami montujemy i serwisujemy pompy.” (16 px). Pytanie duże i białe (`text-wrap: balance`), zielona odpowiedź osobnym blokiem ok. 85% wielkości pytania. Obok (na telefonie pod pytaniem) karta „Dlaczego 4 kW do domu 140 m²?” z linkiem do sekcji z przykładem. **Na telefonie:** nagłówek → dwie linie → pierwsze pytanie → karta. Quiz ma pełną szerokość na każdym kroku. Na 360×640 widać pytanie i wszystkie cztery odpowiedzi |
+| 2 | „Budowa, wymiana pieca albo awaria” + „Jak pracujemy przy nowym domu” | Karty: budowa (wyróżniona), wymiana, awaria. Pod nimi 3 kroki procesu przy budowie |
 | 3 | Igor + ekipa | „Pompy dobiera u nas Igor Kotwicki, inżynier instalacji.” Cytat z podpisem Igora (`podpis-igor.webp`), kontrakty, uprawnienia, imiona zespołu z opinii. Pod spodem zdjęcie ekipy montażowej (`ekipa.webp`) |
 | 4 | Jak liczymy moc pompy | OZC: w nowym domu z projektu, w istniejącym z oględzin. 3–6 tys. zł, opinia o doborze („Miałem kontakt z kilkoma firmami…”) |
 | 5 | Opinie z Google | Pełne cytaty, bez dopisanych nagłówków. Teraz 3 opinie (klasa `reviews--3`): czekamy na 1–2 kolejne, najlepiej od osób, które budowały dom. Miejsce na realizację nowego domu (szablon w komentarzu HTML) |
@@ -62,7 +62,7 @@ Strona nie ma menu (jeden cel), ma **jeden numer telefonu** i `noindex`, żeby n
 | Kontakt | ✓ | ✓ | ✓ (najpierw przycisk „Zadzwoń teraz”) |
 | **Razem** (kod albo region) | **7** | **8** | **5** |
 
-Pierwsze pytanie: **„Od czego zaczynamy?”**, a pod nim **od razu odpowiedzi**, bez akapitu wyjaśnień (pytanie ma prowadzić wzrok prosto do odpowiedzi). Na górze „Krok 1 z 7 · ok. 2 min” (przed wyborem liczba kroków ścieżki pierwszej odpowiedzi z `order`, potem właściwa). Kolejność odpowiedzi zależy od wariantu (`order`). **Pod odpowiedziami** krótki dowód zaufania „4,9★ w Google · 62+ opinii” (`trustLine`, link z `googleReviewsUrl`). Informacja, kto oddzwoni, jest **przy polu „Telefon”**, gdzie odpowiada na obawę „po co mój numer”: budowa „Oddzwoni Witold, żeby omówić Twój dom. Projektu nie musisz teraz wysyłać.”, wymiana „…Nic nie musisz teraz wysyłać.”, awaria „Oddzwonimy jak najszybciej, żeby ustalić termin wymiany.”
+Pierwsze pytanie: **„Na jakim etapie jest Twoja budowa?”** (`quiz.startSituation: 'budowa'`), a pod nim **od razu odpowiedzi**, bez akapitu wyjaśnień. Na górze „Krok 1 z 6 · ok. 2 min” i link **„Chodzi o istniejący dom”**: wraca do pytania „Od czego zaczynamy?” (budowa / wymiana / awaria, zdarzenie `quiz_switch_existing_house`). W payloadzie `situation_preset: true`, gdy ktoś został na ścieżce startowej. **Pod odpowiedziami** dowód zaufania „4,9★ w Google · 62+ opinii” (`trustLine`, link z `googleReviewsUrl`). Informacja, kto oddzwoni, jest **przy polu „Telefon”**: budowa „Oddzwoni Witold, żeby omówić Twój dom. Projektu nie musisz teraz wysyłać.”, wymiana „…Nic nie musisz teraz wysyłać.”, awaria „Oddzwonimy jak najszybciej, żeby ustalić termin wymiany.”
 
 Podział ról na pierwszym ekranie: **hero mówi, dlaczego warto, quiz zadaje pytanie, formularz wyjaśnia, po co numer.**
 
@@ -131,7 +131,7 @@ Ustaw `leadEndpoint` w `config.js` (webhook Make/Zapier, CRM, własne API). Quiz
   "answers_raw": { "...": "..." },
   "contact": { "name": "Jan", "phone": "+48600123456", "email": "" },
   "consents": { "legal_basis_contact": "art. 6 ust. 1 lit. b RODO", "contact": { "granted": true, "text": "Zgadzam się na kontakt telefoniczny i mailowy. Polityka prywatności: https://niezaleznydom.pl/polityka-prywatnosci/" }, "recorded_at": "...", "page": "..." },
-  "tracking": { "utm_source": "...", "gclid": "...", "gbraid": "...", "wbraid": "...", "fbclid": "...", "fbp": "...", "fbc": "...", "variant": "default", "landing_url": "...", "referrer": "..." }
+  "tracking": { "utm_source": "...", "gclid": "...", "gbraid": "...", "wbraid": "...", "fbclid": "...", "fbp": "...", "fbc": "...", "landing_url": "...", "referrer": "..." }
 }
 ```
 
@@ -152,27 +152,11 @@ Wklej kontener GTM w `<head>` (miejsce jest oznaczone komentarzem). Zdarzenia w 
 | `generate_lead` | **lead w zasięgu przyjęty przez endpoint** – konwersja do reklam | `event_id`, `lead_grade`, `lead_score`, `segment`, `callback_priority`, `service_zone`, `user_data` |
 | `lead_area_unconfirmed` | lead ze strefy granicznej – **nie** konwersja | jak wyżej, bez `user_data` |
 | `lead_submit_error` | błąd wysyłki | `event_id` |
-| `phone_click` | klik w **dowolny** link `tel:`, także w quizie | `link_location`, `quiz_step`, `variant` |
+| `phone_click` | klik w **dowolny** link `tel:`, także w quizie | `link_location`, `quiz_step` |
 
 - **Google Ads:** konwersja na `generate_lead` z enhanced conversions (`user_data`). Konwersję „lead kwalifikowany” (potwierdzony dojazd i potrzeba doboru) oraz dalsze etapy (audyt, umowa) importuj z CRM przez Data Manager, kluczem jest `gclid`. Leady ze strefy granicznej trafiają do reklam dopiero po potwierdzeniu przez doradcę. Po 30–50 konwersjach kwalifikowanych zmień strategię stawek na optymalizację konwersji.
 - **Meta:** `fbq('track','Lead', …, {eventID})` tylko dla leadów w zasięgu. Ten sam `event_id` wysyłaj z serwera przez Conversions API (deduplikacja).
 - **Telefony:** `phone_click` to tylko kliknięcie. Wynik rozmowy (odebrana, kwalifikowana) rejestruj w CRM, np. przez numer śledzący lub notatkę doradcy. Przy awarii telefon jest pełnoprawnym kanałem pozyskania.
-
-## Warianty wejścia (message match)
-
-Jeden adres, wariant dopasowany do reklamy. Wariant ustala nagłówek, kartę z przykładem w hero (`heroCase`: `default`, `budowa`), start quizu (`startSituation`), kolejność odpowiedzi w 1. pytaniu i kart pod hero (`order`) i to, czy w hero jest linia „Piec padł? Zadzwoń” (`urgentPhone`).
-
-| Wariant | Nagłówek | `order` | Telefon w hero |
-|---|---|---|---|
-| `default` (brak parametru) | „Jakiej mocy pompy ciepła potrzebuje Twój dom? Policzymy to i pokażemy dlaczego.” Quiz od „Od czego zaczynamy?” (nie wyklucza wymiany pieca) | budowa, wymiana, awaria | – |
-| `budowa` | Ten sam nagłówek co `default`. **Quiz bez pytania o sytuację:** zaczyna od „Na jakim etapie jest Twoja budowa?” (`startSituation`), z linkiem „Chodzi o istniejący dom” (wraca do wyboru, zdarzenie `quiz_switch_existing_house`). W payloadzie `situation_preset: true` | – (pierwsze pytanie: etap) | – |
-| `modernizacja` | „Wymiana pieca na pompę ciepła. Także w starszym domu z grzejnikami.” | wymiana, awaria, budowa | – |
-| `awaria` | „Piec padł? Wymiana na pompę ciepła od 9 dni.” | awaria, wymiana, budowa | ✓ |
-| `daikin` | „Pompy ciepła Daikin Altherma z montażem i serwisem.” | budowa, wymiana, awaria | – |
-
-**W reklamach ustawiaj wariant jawnie** w końcowym URL: `?v=budowa`, `?v=modernizacja`, `?v=awaria`, `?v=daikin` (albo `#v-budowa`). Automatyczne dopasowanie po `utm_term` / `utm_campaign` / `utm_content` / `keyword` to tylko zabezpieczenie. Sprawdza warianty w kolejności `variantOrder` (awaria, budowa, modernizacja, daikin), więc „daikin do nowego domu” trafia do budowy, a nie do marki.
-
-Teksty są w `config.js` → `variants`.
 
 ## Czerwone linie z briefu (sprawdzone w treści)
 
@@ -185,13 +169,11 @@ Teksty są w `config.js` → `variants`.
 
 ## Nagłówek w hero: decyzja (12.12.2026)
 
-**Główny nagłówek (`default` i `budowa`):** „Jakiej mocy pompy ciepła potrzebuje Twój dom? / Policzymy to i pokażemy dlaczego.” Pod nim dwie linie: **„Moc dobieramy z projektu, nie z samego metrażu.”** (pogrubione) i „W Poznaniu i okolicach sami montujemy i serwisujemy pompy.”
+**Nagłówek:** „Jakiej mocy pompy ciepła potrzebuje Twój dom? / Policzymy to i pokażemy dlaczego.” Pod nim dwie linie: **„Moc dobieramy z projektu, nie z samego metrażu.”** (pogrubione) i „W Poznaniu i okolicach sami montujemy i serwisujemy pompy.”
 
 Dlaczego: „Dobierzemy pompę ciepła do Twojego projektu” (poprzedni nagłówek) mówi, co firma robi. „Policzymy to i pokażemy dlaczego” daje powód, żeby porozmawiać właśnie z nami: inwestor nie musi brać proponowanej mocy na wiarę. „Pompy ciepła” celowo w pełnym brzmieniu: nagłówek ma być zrozumiały bez kontekstu reklamy.
 
-**Jeden nagłówek, dwa starty quizu:** z reklamy o budowie (`?v=budowa`) od razu „Na jakim etapie jest Twoja budowa?”; przy wejściu ogólnym „Od czego zaczynamy?”, żeby nie wykluczyć osób wymieniających piec. W obu przypadkach pod pytaniem od razu odpowiedzi.
-
-Modernizacja, awaria i Daikin mają własne nagłówki (patrz tabela wariantów).
+**Jedna wersja strony (decyzja klienta):** zostaje tylko wersja „budowa”. Quiz od razu pyta o etap budowy; osoby z istniejącym domem mają link „Chodzi o istniejący dom”. Wersje dla wymiany pieca, awarii i Daikin usunięte.
 
 ### Historia decyzji
 
@@ -205,7 +187,7 @@ Najpierw ten nagłówek był testowany tylko w `?v=budowa`. Odpowiedź na „dla
 **Wnioski:**
 - „Dobór” obiecuje każdy instalator, więc to słaby wyróżnik. Trudne do skopiowania jest połączenie trzech rzeczy: obliczenia robi inżynier (Igor), montuje własna ekipa (te same osoby od 2019 r.), a po montażu serwisujemy sami jako Autoryzowany Serwis Daikin z magazynem części w Poznaniu.
 - Daikin w nagłówku: raczej tak. To fakt (montujemy tylko Daikin), marka kojarzy się z jakością i odsiewa szukających najtańszej pompy. Sama marka nie wyróżnia nas na tle innych instalatorów Daikin, więc musi iść w parze z obliczeniami, własną ekipą i serwisem.
-- Nagłówka budowlanego nie rozciągamy na wszystkie kampanie: modernizacja ma „Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną”, awaria najpierw telefon, Daikin własny serwis i części w Poznaniu.
+- (Wcześniej rozważane, nieaktualne po decyzji o jednej wersji) Nagłówka budowlanego nie rozciągać na wszystkie kampanie: modernizacja ma „Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną”, awaria najpierw telefon, Daikin własny serwis i części w Poznaniu.
 
 **Warianty rozważane wcześniej** (pierwsza linia / druga linia na zielono, nie wdrożone). Unikamy konstrukcji „X, nie Y” (styl tekstu).
 
@@ -245,7 +227,7 @@ Najpierw ten nagłówek był testowany tylko w `?v=budowa`. Odpowiedź na „dla
 
 ## Testy A/B na start
 
-1. **Google / Meta (kampanie o nowym domu):** `?v=budowa` (ten sam nagłówek, start od etapu budowy, 6 kroków) vs wejście domyślne (start od wyboru sytuacji, 7 kroków). Patrzeć na CR i na odsetek kliknięć „Chodzi o istniejący dom”.
+1. **Start quizu:** od etapu budowy (`startSituation: 'budowa'`, 6 kroków) vs od wyboru sytuacji (`startSituation: ''`, 7 kroków). Patrzeć na CR i na odsetek kliknięć „Chodzi o istniejący dom”.
 2. **Meta:** dowód obsługi przy pierwszym pytaniu (`trustLine`) vs bez niego.
 3. Budowa: pytanie o termin wyboru wykonawcy vs bez niego (wpływ na odpad i trafność oceny A).
 4. Długa ścieżka (`quiz.askExtras: true`) vs krótka.
@@ -260,5 +242,5 @@ Pomocnicze wskaźniki, które pokazują, *gdzie* zmiana zadziałała: start rate
 
 **Dla nowych domów osobno:**
 - CPQL dla budowy, liczony oddzielnie dla Google i Mety (różne intencje, różne koszty).
-- Udział budowy w kampaniach mieszanych (np. marka Daikin, Meta szeroka), żeby wiedzieć, czy domyślny wariant przyciąga właściwych ludzi.
+- Udział budowy w kampaniach mieszanych (np. marka Daikin, Meta szeroka), żeby wiedzieć, czy strona przyciąga właściwych ludzi (odsetek kliknięć „Chodzi o istniejący dom”).
 - Odsetek rozmów z budową, po których inwestor przekazał materiały (projekt, rzuty) albo zaczęła się wycena. Lead z budowy zamyka się później niż awaria, więc sama liczba formularzy nie wystarcza.

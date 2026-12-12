@@ -116,30 +116,17 @@ button { font: inherit; color: inherit; }
 .hero__title .hl { font-size: .85em; margin-top: 6px; }
 .hero__lead { font-size: 1.15rem; color: #D5D3CC; margin-top: 24px; max-width: 54ch; }
 
-.proof { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--ink-line); }
-.proof__item { padding: 18px 16px 0 0; display: flex; flex-direction: column; gap: 4px; }
-.proof__item + .proof__item { padding-left: 16px; border-left: 1px solid var(--ink-line); }
-.proof__num { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; color: var(--cream); white-space: nowrap; }
-.proof__num .star { color: var(--lime); font-size: .9em; margin-left: 2px; }
-.proof__label { font-size: .85rem; color: var(--muted-dark); line-height: 1.35; }
 
 .hero__lead { line-height: 1.45; text-wrap: pretty; }
 /* Argument o doborze z projektu jest większy od reszty tekstu pod nagłówkiem. */
 .hero__lead strong { color: var(--cream); font-weight: 700; font-size: 1.2em; line-height: 1.4; }
-.hero__urgent { display: none; }
-/* Karta z przykładem doboru (warianty z heroCase): zamiast czterech liczb. */
-.hero-case { display: none; }
-.v-case .proof { display: none; }
-.v-case .hero-case { display: flex; flex-direction: column; gap: 6px; margin-top: 36px; max-width: 540px; padding: 20px 22px; border: 1px solid var(--ink-line); border-left: 3px solid var(--lime); border-radius: var(--radius-sm); background: rgba(14,16,20,.55); color: var(--cream); text-decoration: none; }
+/* Karta z przykładem doboru zamiast liczb w hero. */
+.hero-case { display: flex; flex-direction: column; gap: 6px; margin-top: 36px; max-width: 540px; padding: 20px 22px; border: 1px solid var(--ink-line); border-left: 3px solid var(--lime); border-radius: var(--radius-sm); background: rgba(14,16,20,.55); color: var(--cream); text-decoration: none; }
 .hero-case__q { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
 .hero-case__txt { font-size: .95rem; color: #D5D3CC; line-height: 1.45; }
 .hero-case__more { margin-top: 4px; font-weight: 700; font-size: .92rem; color: var(--lime); }
 .hero-case:hover .hero-case__more { text-decoration: underline; text-underline-offset: 3px; }
 .quiz__switch { border: 0; background: none; padding: 6px 0; cursor: pointer; font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.v-urgent .hero__urgent { margin-top: 32px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .98rem; color: #D5D3CC; }
-.hero__urgent a { color: var(--cream); text-decoration: underline; text-decoration-color: var(--lime); text-underline-offset: 4px; }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 0 rgba(194,245,66,.6); animation: pulse 2s infinite; flex: none; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(194,245,66,.55); } 70% { box-shadow: 0 0 0 10px rgba(194,245,66,0); } 100% { box-shadow: 0 0 0 0 rgba(194,245,66,0); } }
 
 /* ---------- Quiz ---------- */
 .quiz {
@@ -159,7 +146,6 @@ button { font: inherit; color: inherit; }
 .quiz__hint { color: var(--muted); font-size: .95rem; margin-top: 8px; line-height: 1.5; }
 .quiz__trust { display: block; margin-top: 12px; font-size: .88rem; font-weight: 700; color: var(--ink); text-decoration: none; }
 a.quiz__trust:hover { text-decoration: underline; }
-@media (min-width: 901px) { html:not(.v-case) .quiz__trust { display: none; } }
 .quiz__trust .stars { margin: 0 1px; letter-spacing: 0; }
 .notice { margin: 16px 0 4px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--lime-soft); border-left: 3px solid var(--ink); font-size: .92rem; line-height: 1.45; }
 .quiz__foot { margin-top: 16px; font-size: .85rem; color: var(--muted); text-align: center; }
@@ -432,24 +418,16 @@ a.rating[href]:hover { border-color: var(--ink); }
   .hero__grid, .split, .split--reverse, .split--igor, .faq-wrap { grid-template-columns: 1fr; gap: 40px; }
   .hero__grid { display: flex; flex-direction: column; gap: 0; }
   .hero__copy { display: contents; }
-  /* Kolejność: nagłówek -> krótkie uzasadnienie -> (awaria: telefon) -> pierwsze pytanie -> przykład / dowody. */
+  /* Kolejność: nagłówek -> krótkie uzasadnienie -> pierwsze pytanie -> przykład. */
   .hero__title { order: 2; }
   .hero__lead { order: 3; margin-top: 14px; font-size: 1rem; line-height: 1.4; }
   .hero__lead strong { font-size: 1.125rem; } /* 18 px; drugie zdanie 16 px */
-  .hero__urgent { order: 4; }
-  .v-urgent .hero__urgent { margin-top: 16px; gap: 8px; }
-  .hero__urgent .dot { display: none; }
-  /* Przy awarii pierwszy jest telefon: na telefonie link wygląda jak przycisk. */
-  .hero__urgent a { display: inline-flex; align-items: center; gap: .3em; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--lime); color: var(--ink); text-decoration: none; font-weight: 700; }
-  .hero__quiz { order: 5; margin-top: 22px; }
-  .hero-case { order: 6; }
-  .v-case .hero-case { margin-top: 20px; }
-  .proof { order: 7; }
+  .hero__quiz { order: 4; margin-top: 22px; align-self: stretch; } /* pełna szerokość na każdym kroku, niezależnie od długości odpowiedzi */
+  .hero-case { order: 5; }
+  .hero-case { margin-top: 20px; align-self: stretch; }
   .hero__bg { background:
     linear-gradient(180deg, rgba(14,16,20,.7) 0%, rgba(14,16,20,.94) 30%, var(--ink) 55%),
     var(--hero-img) 40% 0 / auto 62% no-repeat; }
-  .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .proof__item:nth-child(3) { padding-left: 0; border-left: 0; }
   .paths { grid-template-columns: 1fr; }
   .case { grid-template-columns: 1fr; gap: 32px; }
   .case__photo img { max-height: 460px; }
@@ -469,8 +447,6 @@ a.rating[href]:hover { border-color: var(--ink); }
   .hero__quiz { margin-top: 18px; }
   .quiz__head { min-height: 24px; }
   .hero__title { font-size: 1.7rem; }
-  .proof { margin-top: 28px; }
-  .proof__num { font-size: 1.3rem; }
   .quiz { padding: 20px 16px; border-radius: 20px; min-height: 0; }
   .quiz__title { font-size: 1.35rem; }
   .quiz[data-step="situation"] .quiz__hint { font-size: .88rem; margin-top: 6px; }

@@ -5,8 +5,8 @@
  */
 window.ND_CONFIG = {
   // Jeden numer na całej stronie (research: dwa różne numery obniżały zaufanie).
-  phone: '534 614 455',
-  phoneHref: 'tel:+48534614455',
+  phone: '732 455 530',
+  phoneHref: 'tel:+48732455530',
 
   company: {
     name: 'Niezależny Dom Sp. z o.o.',
@@ -25,7 +25,7 @@ window.ND_CONFIG = {
 
   // TODO: status partnerski Daikin – wpisać brzmienie, które firma ma na piśmie.
   // Brief: "Autoryzowany Serwis Daikin". Lokalizator Daikin: "Certyfikowany instalator oraz dystrybutor produktów Daikin".
-  // Tekst trafia w każde miejsce strony oznaczone data-daikin-status i w {status} w wariantach nagłówka.
+  // Tekst trafia w każde miejsce strony oznaczone data-daikin-status.
   daikinStatus: 'Autoryzowany Serwis Daikin',
   // Wpis firmy w lokalizatorze producenta – dowód statusu i adresu salonu.
   daikinLocatorUrl: 'https://www.daikin.pl/pl_pl/Znajdz-dystrybutora-Daikin/594010.html',
@@ -39,7 +39,11 @@ window.ND_CONFIG = {
     askPostcode: false,
     // Pytanie "Co jeszcze jest ważne?" (dotacja, raty, PV, cisza). Domyślnie wyłączone –
     // te tematy doradca porusza w rozmowie. Włączyć do testu A/B długiej ścieżki.
-    askExtras: false
+    askExtras: false,
+    // Strona jest dla budujących: quiz zaczyna od „Na jakim etapie jest Twoja budowa?”.
+    // Osoby z istniejącym domem przechodzą linkiem „Chodzi o istniejący dom” do wyboru sytuacji.
+    // Puste ('') = start od pytania „Od czego zaczynamy?”.
+    startSituation: 'budowa'
   },
 
   privacyUrl: 'https://niezaleznydom.pl/polityka-prywatnosci/',
@@ -77,60 +81,5 @@ window.ND_CONFIG = {
       '861', '894',                       // Świecie, Sępólno Kraj.
       '982', '984'                        // Sieradz, Wieruszów
     ]
-  },
-
-  // Warianty wejścia (message match). Główny odbiorca: osoba, która buduje dom.
-  // Wybór: jawnie ?v=budowa|modernizacja|awaria|daikin (albo #v-budowa) – ZALECANE w końcowych URL-ach reklam.
-  // Automatycznie (gdy brak ?v=): po słowach w utm_term / utm_campaign / utm_content / keyword,
-  // w kolejności z variantOrder – fraza o nowym domu wygrywa z samą nazwą marki.
-  // order – kolejność odpowiedzi w 1. pytaniu quizu i kart pod hero (pierwsza karta jest wyróżniona)
-  // urgentPhone – pokazuje w hero linię "Piec padł? Zadzwoń" (tylko wariant awaryjny)
-  // startSituation – quiz od razu po wyborze sytuacji (kampanie jednoznacznie o nowym domu)
-  // heroCase – w hero karta z przykładem doboru (Tarnowo Podgórne) zamiast czterech liczb
-  variantOrder: ['awaria', 'budowa', 'modernizacja', 'daikin'],
-  variants: {
-    default: {
-      // Główny nagłówek (wejście ogólne i kampanie o budowie). Powód do rozmowy: nie musisz brać mocy na wiarę.
-      // „pompy ciepła” celowo – nagłówek ma być zrozumiały także bez kontekstu reklamy.
-      h1: 'Jakiej mocy pompy ciepła potrzebuje Twój dom?',
-      h1Accent: 'Policzymy to i pokażemy dlaczego.',
-      // **…** = pogrubienie, \n = nowa linia. Dwie krótkie linie: co znaczy dobór z projektu i dlaczego z nami.
-      lead: '**Moc dobieramy z projektu, nie z samego metrażu.**\nW Poznaniu i okolicach sami montujemy i serwisujemy pompy.',
-      order: ['budowa', 'modernizacja', 'awaria'],
-      heroCase: true
-    },
-    budowa: {
-      match: /budow|buduj|nowy dom|nowego domu|nowym domu|dom w budowie|projekt/i,
-      // Ten sam nagłówek co default; różnica tylko w starcie quizu (od etapu budowy).
-      h1: 'Jakiej mocy pompy ciepła potrzebuje Twój dom?',
-      h1Accent: 'Policzymy to i pokażemy dlaczego.',
-      lead: '**Moc dobieramy z projektu, nie z samego metrażu.**\nW Poznaniu i okolicach sami montujemy i serwisujemy pompy.',
-      order: ['budowa', 'modernizacja', 'awaria'],
-      // Quiz zaczyna od etapu budowy (bez pytania o sytuację); link „Chodzi o istniejący dom” wraca do wyboru.
-      startSituation: 'budowa',
-      heroCase: true
-    },
-    modernizacja: {
-      match: /piec|wymian|modern|kocio[lł]|wegl|węgl|gaz/i,
-      h1: 'Wymiana pieca na pompę ciepła.',
-      h1Accent: 'Także w starszym domu z grzejnikami.',
-      lead: 'Liczymy zapotrzebowanie domu na ciepło i sprawdzamy Twoje grzejniki. Jeśli pompa się u Ciebie nie opłaci, usłyszysz to przed wyceną. Działamy w Poznaniu i okolicach.',
-      order: ['modernizacja', 'awaria', 'budowa'],
-    },
-    awaria: {
-      match: /awari|zepsu|pad[lł]|nie dzia|pilna|pilnie/i,
-      h1: 'Piec padł? Wymiana na pompę ciepła od 9 dni.',
-      h1Accent: 'Dzwonisz prosto do nas, do Poznania.',
-      lead: 'Przy awarii skracamy wszystko do minimum: kilka pytań albo od razu telefon. Własne ekipy, części Daikin na miejscu w Poznaniu.',
-      order: ['awaria', 'modernizacja', 'budowa'],
-      urgentPhone: true
-    },
-    daikin: {
-      match: /daikin|altherma/i,
-      h1: 'Pompy ciepła Daikin Altherma z montażem i serwisem.',
-      h1Accent: '{status} z magazynem części w Poznaniu.',
-      lead: 'Montujemy wyłącznie Daikin. Model dobieramy z obliczeń zapotrzebowania na ciepło, montujemy własną ekipą w Poznaniu i okolicach, a potem sami serwisujemy.',
-      order: ['budowa', 'modernizacja', 'awaria'],
-    }
   }
 };
