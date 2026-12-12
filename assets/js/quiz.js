@@ -175,7 +175,12 @@
         { value: 'inne', label: 'Inne' }
       ]
     },
-    { id: 'contact', type: 'contact', title: 'Gotowe. Jak się z Tobą skontaktować?' }
+    {
+      // Nagłówek i jedno zdanie liczone z AKTUALNYCH odpowiedzi (nie z reklamy wejściowej) – patrz contactLine().
+      id: 'contact', type: 'contact',
+      title: function () { return contactTitle(activeAnswers()); },
+      hint: function () { return contactLine(activeAnswers()); }
+    }
   ];
 
   var LABELS = {};
@@ -210,6 +215,16 @@
   // Pytanie o kod pocztowy można wyłączyć (quiz.askPostcode: false) – np. do porównania 1:1 ze starym LP.
   // Wtedy nie ma filtra zasięgu: każdy lead jest konwersją, a dojazd sprawdza doradca w rozmowie.
   function askPostcode() { return !(C.quiz && C.quiz.askPostcode === false); }
+  // Odpowiedzi tylko z kroków aktywnych na obecnej ścieżce. Po cofnięciu i zmianie sytuacji stare odpowiedzi
+  // (np. etap budowy po przejściu na awarię) nie wpływają na tekst, ocenę ani payload.
+  function activeAnswers() {
+    var a = state.answers, out = {};
+    var ids = activeSteps().map(function (s) { return s.id; });
+    Object.keys(a).forEach(function (k) {
+      if (k === 'situation' || k === 'contact' || k === 'postcode' || ids.indexOf(k) > -1) out[k] = a[k];
+    });
+    return out;
+  }
   function activeSteps() { return STEPS.filter(function (s) { return !(state.preset && s.id === 'situation') && (!s.when || s.when(state.answers)); }); }
 
   /* ---------- Śledzenie ---------- */
@@ -422,21 +437,46 @@
     if (focus) focusTitle();
   }
 
+  /* ---------- Ekran kontaktu: nagłówek i jedno zdanie zależne od odpowiedzi ----------
+     Tabela do zatwierdzenia przez doradcę: docs/kontakt-zdania.md. Zmiana tutaj = zmiana tam. */
+  function advisor() { return C.advisorName || 'Nasz doradca'; }
+  function contactTitle(a) {
+    var who = advisor();
+    if (a.situation === 'budowa') return who + ' oddzwoni w sprawie Twojej budowy';
+    if (a.situation === 'modernizacja') return who + ' oddzwoni w sprawie wymiany pieca';
+    if (a.situation === 'awaria') return who + ' oddzwoni w sprawie awarii pieca';
+    return who + ' oddzwoni w sprawie Twojego domu';
+  }
+  function contactLine(a) {
+    var who = advisor();
+    var floor = a.emitters === 'podlogowka' || a.emitters === 'oba';
+    var radiators = a.emitters === 'grzejniki' || a.emitters === 'oba';
+    if (a.situation === 'budowa') {
+      var st = a.buildStage;
+      if (st === 'wykonczenie') return 'Omówicie, co jest już gotowe i co trzeba jeszcze uzgodnić przed montażem pompy.';
+      // Podłogówka przed wylewkami (projekt i stan surowy) – najważniejsza rzecz do uzgodnienia.
+      if (floor && (st === 'projekt' || st === 'sso' || st === 'ssz')) return 'Omówicie, co przygotować pod pompę i podłogówkę przed wylewkami. Projektu nie musisz teraz wysyłać.';
+      if (st === 'projekt') return who + ' podpowie, które części projektu przydadzą się do wyceny. Nie musisz ich teraz wysyłać.';
+      if (st === 'sso' || st === 'ssz') return 'Omówicie, co przygotować pod pompę na kolejnym etapie budowy.';
+    }
+    if (a.situation === 'modernizacja') {
+      if (a.insulation === 'nieocieplony' || a.insulation === 'czesciowo') return 'Porozmawiacie o ociepleniu domu i o tym, co warto sprawdzić przed decyzją o wymianie pieca.';
+      if (radiators) return who + ' wyjaśni, jak sprawdzimy, czy obecne grzejniki sprawdzą się z pompą ciepła.';
+    }
+    // Awaria: bez obietnicy terminu; przycisk „Zadzwoń” zostaje nad formularzem.
+    if (a.situation === 'awaria') return 'Omówicie, co można zrobić po awarii i jaki termin wymiany wchodzi w grę.';
+    return who + ' omówi z Tobą kolejne kroki i powie, czego potrzebujemy do wyceny.';
+  }
+
   function contactForm() {
     var a = state.answers;
     var c = a.contact || {};
     var urgent = a.situation === 'awaria';
     // Przy awarii najpierw telefon, bez podsumowania – liczy się czas.
     var border = state.zone === 'border';
-    var preview = urgent || border ? [] : insights(a).slice(0, 2);
     var h = '';
     if (border) {
       h += '<div class="notice"><strong>Najpierw potwierdzimy, czy dojeżdżamy pod ten adres.</strong> Kod ' + esc(a.postcode) + ' jest na granicy naszego obszaru. Doradca zacznie rozmowę od sprawdzenia dojazdu i warunków serwisu.</div>';
-    }
-    if (preview.length) {
-      h += '<ul class="preview">';
-      preview.forEach(function (p) { h += '<li>' + icon('check', 'qico qico--sm') + '<span><strong>' + esc(p.t) + '.</strong> ' + esc(p.d) + '</span></li>'; });
-      h += '</ul>';
     }
     if (urgent) {
       h += '<a class="btn btn--dark btn--block quiz__call" data-phone-loc="quiz_kontakt_awaria" href="' + esc(C.phoneHref || 'tel:+48732455530') + '">' + icon('phone', 'ico') + ' <span>Pilne? Zadzwoń: <span class="nowrap">' + esc(C.phone) + '</span></span></a>';
@@ -445,19 +485,15 @@
     h += '<form class="contact" data-contact novalidate>';
     h += field('name', 'Imię', 'text', c.name, 'given-name', '');
     if (border) h += field('city', 'Miejscowość', 'text', c.city, 'address-level2', 'Żeby sprawdzić dojazd przed rozmową.');
-    // Tu odpowiadamy na obawę „po co mój numer”: kto zadzwoni i że nic nie trzeba wysyłać.
-    var who = C.advisorName || 'nasz doradca';
-    var phoneHelp = a.situation === 'budowa' ? 'Oddzwoni ' + who + ', żeby omówić Twój dom. Projektu nie musisz teraz wysyłać.'
-      : a.situation === 'awaria' ? 'Oddzwonimy jak najszybciej, żeby ustalić termin wymiany.'
-      : 'Oddzwoni ' + who + ', żeby omówić Twój dom. Nic nie musisz teraz wysyłać.';
-    h += field('phone', 'Telefon', 'tel', c.phone, 'tel', phoneHelp, '+48 ');
-    h += field('email', 'E-mail (opcjonalnie)', 'email', c.email, 'email', 'Jeśli wolisz kontakt mailowy.');
+    // Kto i po co oddzwoni – w nagłówku i zdaniu pod nim, bez dopisków pod polami.
+    h += field('phone', 'Telefon', 'tel', c.phone, 'tel', '', '+48 ');
+    h += field('email', 'E-mail (opcjonalnie)', 'email', c.email, 'email', '');
     // Zgoda na kontakt telefoniczny w sprawie zapytania – wymagana i zawsze widoczna (decyzja firmy).
     // Jedna, wymagana i widoczna zgoda (decyzja firmy). Link do polityki prywatności w jej treści.
     h += '<label class="check check--req"><input type="checkbox" id="nd-contact_phone" name="contact_phone"' + (c.contactConsent ? ' checked' : '') + ' aria-describedby="nd-contact_phone-err"><span>' + esc(CONTACT_CONSENT) + ' <a href="' + esc(C.privacyUrl || '#') + '" target="_blank" rel="noopener">Polityka prywatności</a>.</span></label>';
     h += '<p class="field__err" id="nd-contact_phone-err" role="alert"></p>';
     h += '<p class="legal">Administratorem danych jest ' + esc(((C.company && C.company.name) || 'Niezależny Dom Sp. z o.o.').replace(/\.$/, '')) + '. Dane przetwarzamy, żeby odpowiedzieć na Twoje zapytanie i przygotować dobór.</p>';
-    h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Chcę porozmawiać o doborze</button>';
+    h += '<button type="submit" class="btn btn--primary btn--block btn--lg" data-submit>Proszę o telefon</button>';
     h += '<p class="field__err field__err--form" role="alert" data-form-err></p>';
     h += '<p class="quiz__foot">' + esc(C.contactPromise || '') + '</p>';
     h += '</form>';
@@ -509,7 +545,7 @@
 
   function renderDone(focus) {
     root.setAttribute('data-step', 'done');
-    var a = state.answers;
+    var a = activeAnswers();
     var name = (a.contact && a.contact.name) || '';
     var urgent = a.situation === 'awaria';
     var list = insights(a);
@@ -753,7 +789,7 @@
   }
 
   function buildPayload(form) {
-    var a = state.answers;
+    var a = activeAnswers();
     var sc = score(a);
     var readable = {};
     Object.keys(a).forEach(function (k) {

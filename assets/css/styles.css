@@ -198,9 +198,6 @@ a.quiz__trust:hover { text-decoration: underline; }
 .input--pc { padding-left: 48px; font-size: 1.25rem; letter-spacing: .04em; }
 .pc .btn { margin-top: 14px; }
 
-.preview { list-style: none; padding: 14px; margin: 16px 0 4px; background: var(--cream); border-radius: var(--radius-sm); display: grid; gap: 10px; font-size: .9rem; line-height: 1.45; }
-.preview li { display: flex; gap: 10px; }
-.preview .qico { flex: none; color: var(--lime-deep); stroke-width: 2.6; margin-top: 2px; }
 .quiz__call { margin-top: 16px; }
 .quiz__or { text-align: center; font-size: .88rem; color: var(--muted); margin-top: 12px; }
 
